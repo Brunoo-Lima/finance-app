@@ -9,43 +9,37 @@ import {
 } from '@/validations/account-form-schema';
 import * as Input from '@/components/ui/input/input';
 import { Button } from '@/components/ui/button/button';
-import { useEffect } from 'react';
 import { useModalState } from '@/hooks/use-modal-state';
 import { DialogSuccess } from '@/components/ui/dialog/dialog-success';
+import { useAuth } from '@/hooks/use-auth';
+import { useUpdateUser } from '@/api/user';
+import { toast } from 'sonner';
+import { getErrorMessage } from '@/api/errors';
 
 export const AccountForm = () => {
+  const { user } = useAuth();
+  const updateUser = useUpdateUser();
   const { showSuccess, setShowSuccess } = useModalState<string, string>();
   const {
     register,
     handleSubmit,
-    setValue,
-    formState: { errors, isSubmitting },
+    formState: { errors, isDirty },
   } = useForm<IAccountFormSchema>({
     resolver: zodResolver(accountFormSchema),
-    defaultValues: {
-      name: '',
-      email: '',
-    },
+    values: user ? { name: user.name, email: user.email } : undefined,
+    resetOptions: { keepDirtyValues: true },
   });
 
-  useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-
-    if (storedUser) {
-      const parsedUser = JSON.parse(storedUser);
-
-      setValue('name', parsedUser.name);
-      setValue('email', parsedUser.email);
-    }
-  }, [setValue]);
-
   const onSubmit = async (data: IAccountFormSchema) => {
-    console.log(data);
-
     try {
+      if (!user) return;
+
+      await updateUser.mutateAsync({ id: user.id, body: data });
       setShowSuccess(true);
     } catch (error) {
-      console.log(error);
+      toast.error(
+        getErrorMessage(error, 'Não foi possível atualizar os dados da conta.'),
+      );
     }
   };
 
@@ -77,7 +71,7 @@ export const AccountForm = () => {
           className={s.button}
           variant="default"
           type="submit"
-          disabled={isSubmitting}
+          disabled={!isDirty || updateUser.isPending}
         >
           Salvar alterações
         </Button>

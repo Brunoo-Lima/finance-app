@@ -7,9 +7,11 @@ import { DialogSuccess } from '@/components/ui/dialog/dialog-success';
 import { useRouter } from 'next/navigation';
 import { DialogConfirm } from '@/components/ui/dialog/dialog-confirm';
 import { useTransactions } from '@/hooks/use-transactions';
+import { useAuth } from '@/hooks/use-auth';
 
 export const ClearData = () => {
   const router = useRouter();
+  const { deleteUser } = useAuth();
   const { handleDeleteDataUser } = useTransactions();
   const {
     showSuccess,
@@ -35,7 +37,7 @@ export const ClearData = () => {
     setShowSuccess(true);
 
     if (pendingAction === 'delete-account') {
-      localStorage.removeItem('user');
+      deleteUser();
       router.push('/');
     }
 

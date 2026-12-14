@@ -3,7 +3,7 @@
 import { IUser } from '@/@types';
 import { useLogin, useLogout, useRegister } from '@/api/auth';
 import { getErrorMessage } from '@/api/errors';
-import { useCurrentUser } from '@/api/user';
+import { useCurrentUser, useDeleteUser } from '@/api/user';
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useMemo, useState } from 'react';
 
@@ -15,6 +15,7 @@ interface IAuthContextData {
   ) => Promise<void>;
   logout: () => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
+  deleteUser: () => void;
   isLoading: boolean;
   isSubmitting: boolean;
   isAuthenticated: boolean;
@@ -39,6 +40,7 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
   const loginMutation = useLogin();
   const registerMutation = useRegister();
   const logoutMutation = useLogout();
+  const deleteMutation = useDeleteUser();
 
   const login = useCallback(
     async (email: string, password: string, _isRemember: boolean) => {
@@ -92,11 +94,23 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
     }
   }, [logoutMutation, router]);
 
+  const deleteUser = useCallback(async () => {
+    try {
+      if (!user) return;
+
+      await deleteMutation.mutateAsync(user.id);
+      router.replace('/');
+    } catch (error) {
+      setError('Não foi possível excluir a conta');
+    }
+  }, [deleteMutation]);
+
   const contextValue = useMemo<IAuthContextData>(
     () => ({
       login,
       logout,
       register,
+      deleteUser,
       isLoading: isPending,
       isSubmitting:
         loginMutation.isPending ||
@@ -110,6 +124,7 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
       login,
       logout,
       register,
+      deleteUser,
       isPending,
       user,
       error,
