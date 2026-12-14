@@ -13,7 +13,7 @@ import { DialogSuccess } from '@/components/ui/dialog/dialog-success';
 import { useModalState } from '@/hooks/use-modal-state';
 import { useChangePassword } from '@/api/user';
 import { toast } from 'sonner';
-import { getErrorMessage } from '@/api/errors';
+import { getErrorMessage } from '@/utils/error-get-message';
 
 export const PasswordForm = () => {
   const changePassword = useChangePassword();
@@ -40,9 +40,7 @@ export const PasswordForm = () => {
       });
       setShowSuccess(true);
     } catch (error) {
-      toast.error(
-        getErrorMessage(error, 'Não foi possível atualizar a senha.'),
-      );
+      toast.error(getErrorMessage(error));
     }
   };
 

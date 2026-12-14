@@ -14,7 +14,7 @@ import { DialogSuccess } from '@/components/ui/dialog/dialog-success';
 import { useAuth } from '@/hooks/use-auth';
 import { useUpdateUser } from '@/api/user';
 import { toast } from 'sonner';
-import { getErrorMessage } from '@/api/errors';
+import { getErrorMessage } from '@/utils/error-get-message';
 
 export const AccountForm = () => {
   const { user } = useAuth();
@@ -37,9 +37,7 @@ export const AccountForm = () => {
       await updateUser.mutateAsync({ id: user.id, body: data });
       setShowSuccess(true);
     } catch (error) {
-      toast.error(
-        getErrorMessage(error, 'Não foi possível atualizar os dados da conta.'),
-      );
+      toast.error(getErrorMessage(error));
     }
   };
 

@@ -14,6 +14,8 @@ import {
   INewPasswordFormSchema,
   newPasswordFormSchema,
 } from '@/validations/password-form-schema';
+import { toast } from 'sonner';
+import { getErrorMessage } from '@/utils/error-get-message';
 
 export const NewPasswordForm = () => {
   const router = useRouter();
@@ -37,7 +39,7 @@ export const NewPasswordForm = () => {
     try {
       setShowSuccess(true);
     } catch (error) {
-      console.log(error);
+      toast.error(getErrorMessage(error));
     }
   };
 

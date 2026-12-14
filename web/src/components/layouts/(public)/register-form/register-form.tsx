@@ -15,6 +15,7 @@ import { useRouter } from 'next/navigation';
 import { InputPassword } from '@/components/ui/input/input-password/input-password';
 import { useAuth } from '@/hooks/use-auth';
 import { toast } from 'sonner';
+import { getErrorMessage } from '@/utils/error-get-message';
 
 export const RegisterForm = () => {
   const router = useRouter();
@@ -37,10 +38,9 @@ export const RegisterForm = () => {
   const onSubmit = async (data: IRegisterFormSchema) => {
     try {
       await registerService(data.name, data.email, data.password);
-
       setShowSuccess(true);
     } catch (error) {
-      toast.error('Erro ao criar conta.');
+      toast.error(getErrorMessage(error));
     }
   };
 

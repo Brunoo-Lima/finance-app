@@ -16,6 +16,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { InputPassword } from '@/components/ui/input/input-password/input-password';
 import Loading from '@/components/ui/loading/loading';
 import { toast } from 'sonner';
+import { getErrorMessage } from '@/utils/error-get-message';
 
 export const LoginForm = () => {
   const { login } = useAuth();
@@ -37,7 +38,7 @@ export const LoginForm = () => {
     try {
       await login(data.email, data.password, data.remember || false);
     } catch (error) {
-      toast.error('Credenciais inválidas');
+      toast.error(getErrorMessage(error));
     }
   };
 

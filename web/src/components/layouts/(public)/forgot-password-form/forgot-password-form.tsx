@@ -13,6 +13,8 @@ import {
   forgotPasswordFormSchema,
   IForgotPasswordFormSchema,
 } from '@/validations/password-form-schema';
+import { getErrorMessage } from '@/utils/error-get-message';
+import { toast } from 'sonner';
 
 export const ForgotPasswordForm = () => {
   const router = useRouter();
@@ -35,7 +37,7 @@ export const ForgotPasswordForm = () => {
     try {
       setShowSuccess(true);
     } catch (error) {
-      console.log(error);
+      toast.error(getErrorMessage(error));
     }
   };
 

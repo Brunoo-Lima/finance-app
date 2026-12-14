@@ -2,8 +2,8 @@
 
 import { IUser } from '@/@types';
 import { useLogin, useLogout, useRegister } from '@/api/auth';
-import { getErrorMessage } from '@/api/errors';
 import { useCurrentUser, useDeleteUser } from '@/api/user';
+import { getErrorMessage } from '@/utils/error-get-message';
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useMemo, useState } from 'react';
 
@@ -54,9 +54,9 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
 
         router.replace('/dashboard');
       } catch (error) {
-        const message = getErrorMessage(error, 'Não foi possível entrar.');
+        const message = getErrorMessage(error);
         setError(message);
-        throw new Error(message);
+        throw error;
       }
     },
     [loginMutation, router],
@@ -73,13 +73,10 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
           password,
         });
         router.replace('/dashboard');
-      } catch (registerError) {
-        const message = getErrorMessage(
-          registerError,
-          'Não foi possível criar a conta.',
-        );
+      } catch (error) {
+        const message = getErrorMessage(error);
         setError(message);
-        throw new Error(message);
+        throw error;
       }
     },
     [registerMutation],
@@ -101,7 +98,9 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
       await deleteMutation.mutateAsync(user.id);
       router.replace('/');
     } catch (error) {
-      setError('Não foi possível excluir a conta');
+      const message = getErrorMessage(error);
+      setError(message);
+      throw error;
     }
   }, [deleteMutation]);
 
