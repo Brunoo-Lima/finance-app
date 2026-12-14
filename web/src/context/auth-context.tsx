@@ -1,29 +1,24 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
-import { useLocalStorage } from '@/hooks/use-local-storage';
+import { IUser } from '@/@types';
+import { useLogin, useLogout, useRegister } from '@/api/auth';
+import { getErrorMessage } from '@/api/errors';
+import { useCurrentUser } from '@/api/user';
 import { useRouter } from 'next/navigation';
-import { createContext, useEffect, useMemo, useState } from 'react';
-
-interface IUser {
-  id: number;
-  name: string;
-  email: string;
-  password: string;
-}
+import { createContext, useCallback, useMemo, useState } from 'react';
 
 interface IAuthContextData {
-  loginService: (
+  login: (
     email: string,
     password: string,
     isRemember: boolean,
   ) => Promise<void>;
-  logout: () => void;
-  register: (name: string, email: string, password: string) => Promise<boolean>;
+  logout: () => Promise<void>;
+  register: (name: string, email: string, password: string) => Promise<void>;
   isLoading: boolean;
+  isSubmitting: boolean;
   isAuthenticated: boolean;
   user: IUser | null;
-  users: IUser[];
   error: string | null;
 }
 
@@ -36,115 +31,93 @@ interface IAuthProviderProps {
 }
 
 export const AuthProvider = ({ children }: IAuthProviderProps) => {
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const [users, setUsers] = useLocalStorage<IUser[]>('users', []);
-  const [user, setUser] = useLocalStorage<IUser | null>('authUser', null);
   const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const token =
-      localStorage.getItem('token') || sessionStorage.getItem('token');
-    const storedUser = localStorage.getItem('user');
+  // me() deve retornar null em 401, em vez de lançar
+  const { data: user = null, isPending } = useCurrentUser();
+  const loginMutation = useLogin();
+  const registerMutation = useRegister();
+  const logoutMutation = useLogout();
 
-    if (token && storedUser) {
-      const parsedUser = JSON.parse(storedUser);
-      setUser(parsedUser);
-    }
+  const login = useCallback(
+    async (email: string, password: string, _isRemember: boolean) => {
+      setError(null);
 
-    setIsLoading(false);
-  }, []);
+      try {
+        await loginMutation.mutateAsync({
+          email,
+          password,
+        });
 
-  const register = async (name: string, email: string, password: string) => {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    if (users.some((u) => u.email === email)) return false;
-
-    const newUser: IUser = {
-      id: users.length > 0 ? Math.max(...users.map((u) => u.id)) + 1 : 1,
-      name,
-      email,
-      password,
-    };
-    setUsers([...users, newUser]);
-    setUser(newUser);
-
-    return true;
-  };
-
-  function login(email: string, password: string) {
-    const found = users.find(
-      (u) => u.email === email && u.password === password,
-    );
-    if (found) {
-      setUser(found);
-      localStorage.setItem('user', JSON.stringify(found));
-      return true;
-    }
-    return false;
-  }
-
-  const loginService = async (
-    email: string,
-    password: string,
-    isRemember: boolean,
-  ): Promise<void> => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 700));
-
-      const success = login(email, password);
-
-      if (!success) {
-        throw new Error('Credenciais inválidas');
+        router.replace('/dashboard');
+      } catch (loginError: unknown) {
+        const message = getErrorMessage(loginError, 'Não foi possível entrar.');
+        setError(message);
+        throw new Error(message);
       }
+    },
+    [loginMutation, router],
+  );
 
-      // if (email !== 'admin' || password !== 'admin') {
-      //   throw new Error('Credenciais inválidas');
-      // }
+  const register = useCallback(
+    async (name: string, email: string, password: string) => {
+      setError(null);
 
-      // const fakeUser: IUser = {
-      //   id: '1',
-      //   name: 'Admin',
-      //   email,
-      // };
+      try {
+        await registerMutation.mutateAsync({
+          name,
+          email,
+          password,
+        });
+        router.replace('/dashboard');
+      } catch (registerError) {
+        const message = getErrorMessage(
+          registerError,
+          'Não foi possível criar a conta.',
+        );
+        setError(message);
+        throw new Error(message);
+      }
+    },
+    [registerMutation],
+  );
 
-      // localStorage.setItem('token', 'token12');
-      // localStorage.setItem('user', JSON.stringify(fakeUser));
-
-      // setUser(fakeUser);
-
-      router.push('/dashboard');
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'Erro desconhecido');
-      throw error;
+  const logout = useCallback(async () => {
+    try {
+      await logoutMutation.mutateAsync();
     } finally {
-      setIsLoading(false);
+      setError(null);
+      router.push('/');
     }
-  };
+  }, [logoutMutation, router]);
 
-  const logout = () => {
-    localStorage.removeItem('token');
-    sessionStorage.removeItem('token');
-    localStorage.removeItem('user');
-    setUser(null);
-    router.push('/');
-  };
-
-  const contextValue = useMemo(() => {
-    return {
-      loginService,
+  const contextValue = useMemo<IAuthContextData>(
+    () => ({
+      login,
       logout,
       register,
-      isLoading,
-      isAuthenticated: !!user,
+      isLoading: isPending,
+      isSubmitting:
+        loginMutation.isPending ||
+        registerMutation.isPending ||
+        logoutMutation.isPending,
+      isAuthenticated: Boolean(user),
       user,
-      users,
       error,
-    };
-  }, [isLoading, user, error, users]);
+    }),
+    [
+      login,
+      logout,
+      register,
+      isPending,
+      user,
+      error,
+      loginMutation.isPending,
+      registerMutation.isPending,
+      logoutMutation.isPending,
+    ],
+  );
 
   return (
     <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
