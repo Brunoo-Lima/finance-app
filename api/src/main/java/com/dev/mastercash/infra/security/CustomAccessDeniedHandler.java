@@ -26,6 +26,6 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
                        AccessDeniedException ex) throws IOException {
         response.setStatus(HttpStatus.FORBIDDEN.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        objectMapper.writeValue(response.getOutputStream(), new ApiErrorDTO(HttpStatus.FORBIDDEN, "Access denied"));
+        objectMapper.writeValue(response.getOutputStream(), new ApiErrorDTO(HttpStatus.FORBIDDEN,"ACCESS_DENIED", "Access denied"));
     }
 }

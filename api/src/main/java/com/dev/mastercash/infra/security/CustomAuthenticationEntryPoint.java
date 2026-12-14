@@ -27,6 +27,6 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
                          AuthenticationException authException) throws IOException, ServletException {
         response.setStatus(HttpStatus.UNAUTHORIZED.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        objectMapper.writeValue(response.getOutputStream(), new ApiErrorDTO(HttpStatus.UNAUTHORIZED, "Not authenticated"));
+         objectMapper.writeValue(response.getOutputStream(), new ApiErrorDTO(HttpStatus.UNAUTHORIZED,"UNAUTHORIZED", "Not authenticated"));
     }
 }

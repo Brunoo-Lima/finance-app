@@ -6,6 +6,6 @@ import org.springframework.http.HttpStatus;
 public class TransactionNotFoundException extends BusinessException {
 
     public TransactionNotFoundException() {
-        super("Transaction not found!", HttpStatus.NOT_FOUND);
+        super("TRANSACTION_NOT_FOUND", "Transaction not found!", HttpStatus.NOT_FOUND);
     }
 }

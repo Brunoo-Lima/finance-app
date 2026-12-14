@@ -7,21 +7,39 @@ import java.util.Map;
 
 public record ApiErrorDTO(
         int status,
+        String code,
         String message,
         Map<String, String> errors,
         LocalDateTime timestamp
 ) {
-    // Erros de negócio
-    public ApiErrorDTO(HttpStatus status, String message) {
-        this(status.value(), message, null, LocalDateTime.now());
-    }
-
-    // Erros de validação
+    // Erro de negócio
     public ApiErrorDTO(
             HttpStatus status,
+            String code,
+            String message
+    ) {
+        this(
+            status.value(),
+            code,
+            message,
+            Map.of(),
+            LocalDateTime.now()
+        );
+    }
+
+    // Erro de validação
+    public ApiErrorDTO(
+            HttpStatus status,
+            String code,
             String message,
             Map<String, String> errors
     ) {
-        this(status.value(), message, errors, LocalDateTime.now());
+        this(
+            status.value(),
+            code,
+            message,
+            errors == null ? Map.of() : errors,
+            LocalDateTime.now()
+        );
     }
 }

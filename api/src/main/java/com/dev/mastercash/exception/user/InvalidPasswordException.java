@@ -6,6 +6,6 @@ import org.springframework.http.HttpStatus;
 public class InvalidPasswordException extends BusinessException {
 
     public InvalidPasswordException() {
-        super("Invalid password!", HttpStatus.BAD_REQUEST);
+        super("INVALID_PASSWORD", "Invalid password!", HttpStatus.BAD_REQUEST);
     }
 }

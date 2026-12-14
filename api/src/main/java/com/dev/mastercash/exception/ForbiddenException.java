@@ -4,6 +4,6 @@ import org.springframework.http.HttpStatus;
 
 public class ForbiddenException extends BusinessException {
     public ForbiddenException() {
-        super("Not permission!", HttpStatus.FORBIDDEN);
+        super("NOT_PERMISSION", "Not permission!", HttpStatus.FORBIDDEN);
     }
 }

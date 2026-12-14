@@ -6,6 +6,6 @@ import org.springframework.http.HttpStatus;
 public class GoalNotFoundException extends BusinessException {
 
     public GoalNotFoundException() {
-        super("Goal not found!", HttpStatus.NOT_FOUND);
+        super("GOAL_NOT_FOUND", "Goal not found!", HttpStatus.NOT_FOUND);
     }
 }

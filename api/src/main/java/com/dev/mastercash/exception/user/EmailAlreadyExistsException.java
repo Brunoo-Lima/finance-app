@@ -6,6 +6,6 @@ import org.springframework.http.HttpStatus;
 public class EmailAlreadyExistsException extends BusinessException {
 
     public EmailAlreadyExistsException() {
-        super("E-mail already exists!", HttpStatus.CONFLICT);
+        super("EMAIL_ALREADY_EXISTS", "E-mail already exists!", HttpStatus.CONFLICT);
     }
 }

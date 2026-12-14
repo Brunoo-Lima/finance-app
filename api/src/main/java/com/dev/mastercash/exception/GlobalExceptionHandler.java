@@ -22,6 +22,7 @@ public class GlobalExceptionHandler {
 
         ApiErrorDTO error = new ApiErrorDTO(
                 exception.getStatus(),
+                exception.getCode(),
                 exception.getMessage()
         );
 
@@ -47,6 +48,7 @@ public class GlobalExceptionHandler {
 
         ApiErrorDTO error = new ApiErrorDTO(
                 HttpStatus.BAD_REQUEST,
+                "VALIDATION_ERROR",
                 "Validation error",
                 errors
         );
@@ -60,6 +62,7 @@ public class GlobalExceptionHandler {
 
         ApiErrorDTO error = new ApiErrorDTO(
                 HttpStatus.CONFLICT,
+                "CONFLICT",
                 "Data conflict");
 
         return ResponseEntity
@@ -73,6 +76,7 @@ public class GlobalExceptionHandler {
 
         ApiErrorDTO error = new ApiErrorDTO(
                 HttpStatus.FORBIDDEN,
+                "ACCESS_DENIED",
                 "Access denied");
 
         return ResponseEntity
@@ -86,6 +90,7 @@ public class GlobalExceptionHandler {
             Exception ex) {
         ApiErrorDTO error = new ApiErrorDTO(
                 HttpStatus.INTERNAL_SERVER_ERROR,
+                "INTERNAL_SERVER_ERROR",
                 "Internal server error");
         return ResponseEntity
                 .internalServerError()
