@@ -18,7 +18,7 @@ import Loading from '@/components/ui/loading/loading';
 import { toast } from 'sonner';
 
 export const LoginForm = () => {
-  const { loginService } = useAuth();
+  const { login } = useAuth();
   const {
     register,
     handleSubmit,
@@ -35,7 +35,7 @@ export const LoginForm = () => {
 
   const onSubmit = async (data: ILoginFormSchema) => {
     try {
-      await loginService(data.email, data.password, data.remember || false);
+      await login(data.email, data.password, data.remember || false);
     } catch (error) {
       toast.error('Credenciais inválidas');
     }

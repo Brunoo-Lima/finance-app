@@ -46,8 +46,10 @@ export const useLogin = (
     ...options,
     onSuccess: async (...args) => {
       const [data] = args;
+
       await queryClient.cancelQueries({ queryKey: userKeys.me() });
       queryClient.setQueryData(userKeys.me(), data);
+
       await options?.onSuccess?.(...args);
     },
   });

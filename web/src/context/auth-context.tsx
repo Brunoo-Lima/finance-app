@@ -53,8 +53,8 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
         });
 
         router.replace('/dashboard');
-      } catch (loginError: unknown) {
-        const message = getErrorMessage(loginError, 'Não foi possível entrar.');
+      } catch (error) {
+        const message = getErrorMessage(error, 'Não foi possível entrar.');
         setError(message);
         throw new Error(message);
       }
