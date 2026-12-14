@@ -3,7 +3,7 @@ import type {
   UseMutationOptions,
   UseQueryOptions,
 } from '@tanstack/react-query';
-import { api } from './client';
+import { api } from './api';
 import type {
   IChangePasswordRequest,
   IUpdateUserRequest,

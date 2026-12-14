@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { UseMutationOptions } from '@tanstack/react-query';
-import { api } from './client';
+import { api } from './api';
 import type {
   ILoginRequest,
   ILoginResponse,
