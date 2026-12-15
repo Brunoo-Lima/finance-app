@@ -50,7 +50,7 @@ export const TableData = ({ data, isEmpty }: ITableDataProps) => {
     setSelectedTransaction(transaction);
   };
 
-  const handleConfirmDelete = (id: number) => {
+  const handleConfirmDelete = (id: string) => {
     handleSelectedTransactionId(id);
     setActiveModal('delete');
     setPendingAction('delete');

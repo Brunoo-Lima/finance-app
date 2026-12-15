@@ -1,16 +1,20 @@
-import { Category, TransactionPayment } from '@/@types/ITransaction';
+import { TransactionCategory, PaymentMethod } from '@/@types/ITransaction';
 import s from './_modal-filter.module.scss';
 import { Dropdown } from '@/components/ui/dropdown/dropdown';
 import { XIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button/button';
 import { Modal } from '@/components/ui/modal';
+import { transactionCategoryList } from '@/utils/transaction-category-list';
+import { paymentList } from '@/utils/payment-list';
 
 interface IModalFilterProps {
-  selectedCategory: Category | '';
-  setSelectedCategory: React.Dispatch<React.SetStateAction<Category | ''>>;
-  selectedMethodPayment: TransactionPayment | '';
+  selectedCategory: TransactionCategory | '';
+  setSelectedCategory: React.Dispatch<
+    React.SetStateAction<TransactionCategory | ''>
+  >;
+  selectedMethodPayment: PaymentMethod | '';
   setSelectedMethodPayment: React.Dispatch<
-    React.SetStateAction<TransactionPayment | ''>
+    React.SetStateAction<PaymentMethod | ''>
   >;
   onClose: () => void;
   onClear: () => void;
@@ -40,18 +44,12 @@ export const ModalFilter = ({
           classNameWrapper={s.dropdown__custom}
           options={[
             { label: 'Todas categorias', value: '' },
-            { label: 'Transporte', value: Category.TRANSPORTATION },
-            { label: 'Entretenimento', value: Category.ENTERTAINMENT },
-            { label: 'Educação', value: Category.EDUCATION },
-            { label: 'Moradia', value: Category.HOUSING },
-            { label: 'Utilidades', value: Category.UTILITY },
-            { label: 'Saúde', value: Category.HEALTH },
-            { label: 'Salário', value: Category.SALARY },
-            { label: 'Alimentação', value: Category.FOOD },
-            { label: 'Outro', value: Category.OTHER },
+            ...transactionCategoryList,
           ]}
           value={selectedCategory}
-          onChange={(value) => setSelectedCategory(value as Category | '')}
+          onChange={(value) =>
+            setSelectedCategory(value as TransactionCategory | '')
+          }
           label="Categoria"
           placeholder="Filtrar por categoria"
         />
@@ -60,37 +58,14 @@ export const ModalFilter = ({
           classNameWrapper={s.dropdown__custom}
           options={[
             {
-              value: TransactionPayment.PIX,
-              label: 'PIX',
+              value: '',
+              label: 'Todos os métodos',
             },
-            {
-              value: TransactionPayment.CASH,
-              label: 'Dinheiro',
-            },
-            {
-              value: TransactionPayment.CREDIT_CARD,
-              label: 'Cartão de Crédito',
-            },
-            {
-              value: TransactionPayment.DEBIT_CARD,
-              label: 'Cartão de Débito',
-            },
-            {
-              value: TransactionPayment.BANK_TRANSFER,
-              label: 'Transferência bancária',
-            },
-            {
-              value: TransactionPayment.BANK_SLIP,
-              label: 'Comprovante bancário',
-            },
-            {
-              value: TransactionPayment.OTHER,
-              label: 'Outro',
-            },
+            ...paymentList,
           ]}
           value={selectedMethodPayment}
           onChange={(value) =>
-            setSelectedMethodPayment(value as TransactionPayment | '')
+            setSelectedMethodPayment(value as PaymentMethod | '')
           }
           label="Método de pagamento"
           placeholder="Método"

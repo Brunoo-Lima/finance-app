@@ -20,7 +20,7 @@ interface ITableRowProps {
 export const TableRow = ({ item, onEdit, onDelete }: ITableRowProps) => {
   return (
     <tr>
-      <td>{item.name}</td>
+      <td>{item.title}</td>
       <td>
         <p
           className={`${s.transaction__type} ${s[getTransactionTypeClass(item.type)]}`}
@@ -38,7 +38,7 @@ export const TableRow = ({ item, onEdit, onDelete }: ITableRowProps) => {
           {formatCurrencyBR(item.amount)}
         </p>
       </td>
-      <td>{format(item.created_at, 'dd/MM/yyyy')}</td>
+      <td>{format(item.date, 'dd/MM/yyyy')}</td>
       <td>
         <div className={s.td__actions}>
           <button type="button" className={s.button} onClick={onEdit}>

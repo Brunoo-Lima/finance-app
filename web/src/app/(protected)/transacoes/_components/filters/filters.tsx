@@ -12,36 +12,34 @@ const ModalFilter = dynamic(
 );
 
 export const Filters = () => {
-  const {
-    selectedCategory,
-    setSelectedCategory,
-    selectedMethodPayment,
-    setSelectedMethodPayment,
-  } = useTransactions();
+  const { filters, updateFilters, clearFilters } = useTransactions();
   const [isOpenModalFilter, setIsOpenModalFilter] = useState<boolean>(false);
-  const [tempCategory, setTempCategory] = useState(selectedCategory);
-  const [tempMethodPayment, setTempMethodPayment] = useState(
-    selectedMethodPayment,
-  );
+  const [tempCategory, setTempCategory] = useState(filters.category);
+  const [tempMethodPayment, setTempMethodPayment] = useState(filters.payment);
 
   const handleOpenModal = () => {
-    setTempCategory(selectedCategory);
-    setTempMethodPayment(selectedMethodPayment);
+    setTempCategory(filters.category);
+    setTempMethodPayment(filters.payment);
     setIsOpenModalFilter(true);
   };
 
   const handleClearFilters = () => {
+    clearFilters();
     setTempCategory('');
     setTempMethodPayment('');
-  };
-
-  const handleConfirmFilter = () => {
-    setSelectedCategory(tempCategory);
-    setSelectedMethodPayment(tempMethodPayment);
     setIsOpenModalFilter(false);
   };
 
-  const quantity = selectedCategory || selectedMethodPayment ? 1 : 0;
+  const handleConfirmFilter = () => {
+    updateFilters({
+      category: tempCategory,
+      payment: tempMethodPayment,
+    });
+
+    setIsOpenModalFilter(false);
+  };
+
+  const quantity = filters.category || filters.payment ? 1 : 0;
 
   return (
     <>
