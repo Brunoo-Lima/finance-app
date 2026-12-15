@@ -5,14 +5,21 @@ import { BarProgress } from '@/components/ui/bar-progress/bar-progress';
 import { CardGoals } from './card-goals/card-goals';
 import { useModalState } from '@/hooks/use-modal-state';
 import { useGoals } from '@/hooks/use-goals';
-import { successMessage } from '../_constants';
 import { formatCurrencyBR } from '@/utils/format-currency';
-import { IGoalData } from '@/@types/IGoal';
+import { IGoal } from '@/@types/IGoal';
 import dynamic from 'next/dynamic';
 import { memo, useMemo } from 'react';
 
 const FormUpdateGoal = dynamic(
   () => import('../form/form-update-goal').then((mod) => mod.FormUpdateGoal),
+  { loading: () => null },
+);
+
+const FormUpdateGoalStatus = dynamic(
+  () =>
+    import('../form/form-update-goal-status').then(
+      (mod) => mod.FormUpdateGoalStatus,
+    ),
   { loading: () => null },
 );
 
@@ -26,18 +33,10 @@ const DialogComplete = dynamic(
   { loading: () => null },
 );
 
-const DialogSuccess = dynamic(
-  () =>
-    import('@/components/ui/dialog/dialog-success').then(
-      (mod) => mod.DialogSuccess,
-    ),
-  { loading: () => null },
-);
-
 const MemoizedBarProgress = memo(BarProgress);
 
-export type IModalType = 'update' | 'delete' | 'complete';
-export type IActionType = 'update' | 'delete' | 'complete';
+export type IModalType = 'update' | 'delete' | 'complete' | 'status';
+export type IActionType = 'update' | 'delete' | 'complete' | 'status';
 
 export const Goals = () => {
   const {
@@ -47,48 +46,46 @@ export const Goals = () => {
     allGoals,
     totalAchieved,
     totalOverall,
-    deleteGoal,
     selectedGoalId,
     completeGoal,
   } = useGoals();
-  const {
-    activeModal,
-    setActiveModal,
-    showSuccess,
-    setShowSuccess,
-    handleOpenActiveSheet,
-    pendingAction,
-  } = useModalState<IModalType, IActionType>();
+  const { activeModal, setActiveModal, handleOpenActiveSheet } = useModalState<
+    IModalType,
+    IActionType
+  >();
 
   const overallPercentage = useMemo(
     () => Math.round((totalAchieved / totalOverall) * 100) || 0,
     [totalAchieved, totalOverall],
   );
 
-  const handleEditGoal = (goal: IGoalData) => {
-    setSelectedGoal(goal as any);
+  const handleEditGoal = (goal: IGoal) => {
+    setSelectedGoal(goal);
     handleOpenActiveSheet('update', 'update');
   };
 
+  const handleChangeStatus = (goal: IGoal) => {
+    setSelectedGoal(goal);
+    handleOpenActiveSheet('status', 'status');
+  };
+
   const handleSave = () => {
-    setShowSuccess(true);
     setActiveModal(null);
   };
 
-  const handleOpenConfirmDialogDelete = (id: number) => {
+  const handleOpenConfirmDialogDelete = (id: string) => {
     setSelectedGoalId(id);
     handleOpenActiveSheet('delete', 'delete');
   };
 
-  const handleOpenConfirmDialogComplete = (id: number) => {
+  const handleOpenConfirmDialogComplete = (id: string) => {
     setSelectedGoalId(id);
     handleOpenActiveSheet('complete', 'complete');
   };
 
   const handleDelete = () => {
-    deleteGoal(selectedGoalId as number);
+    // if (selectedGoalId) deleteGoal(selectedGoalId);
     setActiveModal(null);
-    setShowSuccess(true);
   };
 
   const handleComplete = () => {
@@ -97,7 +94,6 @@ export const Goals = () => {
     }
 
     setActiveModal(null);
-    setShowSuccess(true);
   };
 
   const isEmptyListGoals = allGoals.length === 0;
@@ -122,7 +118,7 @@ export const Goals = () => {
 
           {allGoals.map((goal) => {
             const percentage =
-              Math.round((goal.valueAchieved / goal.valueTotal) * 100) || 0;
+              Math.round((goal.amountSaved / goal.targetValue) * 100) || 0;
 
             return (
               <CardGoals
@@ -132,6 +128,7 @@ export const Goals = () => {
                 onEdit={handleEditGoal}
                 onDelete={handleOpenConfirmDialogDelete}
                 onComplete={handleOpenConfirmDialogComplete}
+                onChangeStatus={handleChangeStatus}
               />
             );
           })}
@@ -152,6 +149,14 @@ export const Goals = () => {
         />
       )}
 
+      {activeModal === 'status' && (
+        <FormUpdateGoalStatus
+          selected={selectedGoal}
+          onClose={() => setActiveModal(null)}
+          onSave={handleSave}
+        />
+      )}
+
       {activeModal === 'delete' && (
         <DialogDelete
           onConfirm={handleDelete}
@@ -163,15 +168,6 @@ export const Goals = () => {
         <DialogComplete
           onConfirm={handleComplete}
           onClose={() => setActiveModal(null)}
-        />
-      )}
-
-      {showSuccess && (
-        <DialogSuccess
-          description={successMessage[pendingAction as IActionType]}
-          onConfirm={() => {
-            setShowSuccess(false);
-          }}
         />
       )}
     </>

@@ -52,6 +52,14 @@
             color: var(--color-gray-20);
           }
         }
+
+        .status {
+          font-size: 0.75rem;
+          background-color: currentColor;
+          border: none;
+          padding: 0.125rem 0.1875rem;
+          border-radius: 0.1875rem;
+        }
       }
     }
 

@@ -36,12 +36,12 @@ export const CardGoals = () => {
         ) : (
           allGoals.map((goal) => {
             const percentage =
-              Math.round((goal.valueAchieved / goal.valueTotal) * 100) || 0;
+              Math.round((goal.amountSaved / goal.targetValue) * 100) || 0;
 
             return (
               <BarProgress
                 key={goal.id}
-                title={goal.name}
+                title={goal.title}
                 percentage={percentage}
               />
             );
