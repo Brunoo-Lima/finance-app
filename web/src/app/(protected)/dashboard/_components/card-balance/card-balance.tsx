@@ -7,11 +7,11 @@ import { ModalBalance } from '../modal-balance/modal-balance';
 import { useModalState } from '@/hooks/use-modal-state';
 import { DialogSuccess } from '@/components/ui/dialog/dialog-success';
 import { DialogConfirm } from '@/components/ui/dialog/dialog-confirm';
-import { useTransactions } from '@/hooks/use-transactions';
 import { formatCurrencyBR } from '@/utils/format-currency';
+import { useBalance } from '@/hooks/use-balance';
 
 export const CardBalance = () => {
-  const { balance, handleAddBalance } = useTransactions();
+  const { balance, handleAddBalance } = useBalance();
   const [tempBalance, setTempBalance] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isVisibleBalance, setIsVisibleBalance] = useState<boolean>(false);

@@ -2,16 +2,14 @@
 
 import { BarProgress } from '@/components/ui/bar-progress/bar-progress';
 import s from './_card-category.module.scss';
-import { useTransactions } from '@/hooks/use-transactions';
 import { getCategoryLabel } from '@/app/(protected)/transacoes/_constants';
-import { Category } from '@/@types/ITransaction';
-import { useLoading } from '@/hooks/use-loading';
 import { Skeleton } from '@/components/ui/loading/skeleton-pulse/skeleton-pulse';
+import { useBalance } from '@/hooks/use-balance';
+import { TransactionCategory } from '@/@types';
 
 export const CardSpendingCategory = () => {
-  const { totalsByCategory, grandTotal } = useTransactions();
-  const loading = useLoading(true, 1000);
-  const isEmpty = Object.entries(totalsByCategory).length === 0;
+  const { totalsByCategory, grandTotal, isLoading } = useBalance();
+  const isEmpty = totalsByCategory === 0;
 
   return (
     <div
@@ -22,7 +20,7 @@ export const CardSpendingCategory = () => {
       </div>
 
       <div className={s.bars__progress}>
-        {loading ? (
+        {isLoading ? (
           <div className={s.bars__loading}>
             <Skeleton type="title" width={'100%'} />
             <Skeleton type="title" width={'100%'} />
@@ -34,7 +32,7 @@ export const CardSpendingCategory = () => {
             return (
               <BarProgress
                 key={category}
-                title={getCategoryLabel(category as Category)}
+                title={getCategoryLabel(category as TransactionCategory)}
                 percentage={percentage}
                 value={data.total}
               />
@@ -42,7 +40,7 @@ export const CardSpendingCategory = () => {
           })
         )}
 
-        {isEmpty && !loading && (
+        {isEmpty && !isLoading && (
           <span className={s.transactions__empty}>Nenhum gasto encontrado</span>
         )}
       </div>

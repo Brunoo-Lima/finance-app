@@ -1,12 +1,11 @@
 'use client';
 
 import { Card } from '@/components/ui/card/card';
+import { useBalance } from '@/hooks/use-balance';
 import { PiggyBankIcon, TrendingDownIcon, TrendingUpIcon } from 'lucide-react';
-import { useTransactions } from '@/hooks/use-transactions';
 
 export const StatsCards = () => {
-  const { revenueBalance, expenseBalance, investmentBalance } =
-    useTransactions();
+  const { revenueBalance, expenseBalance, investmentBalance } = useBalance();
 
   return (
     <>
