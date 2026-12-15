@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { InternalAxiosRequestConfig } from 'axios';
 import { ApiError, ApiFieldErrors } from './errors';
 
 export const api = axios.create({
@@ -23,20 +23,50 @@ type ErrorBody = {
   details?: unknown;
 };
 
+type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
+
+let refreshPromise: Promise<void> | null = null;
+
+// Garante uma única chamada de refresh mesmo com várias requests dando 401 ao mesmo tempo
+const refreshSession = (): Promise<void> => {
+  refreshPromise ??= api
+    .post('/auth/refresh')
+    .then(() => undefined)
+    .finally(() => {
+      refreshPromise = null;
+    });
+  return refreshPromise;
+};
+
 api.interceptors.response.use(
   (response) => response,
-  (error: unknown) => {
+  async (error: unknown) => {
     if (!axios.isAxiosError<ErrorBody>(error)) {
       return Promise.reject(error);
     }
 
     const response = error.response;
-    const data = response?.data;
+    const original = error.config as RetriableConfig | undefined;
+    const isAuthRoute = original?.url?.startsWith('/auth/') ?? false;
 
-    if (response?.status === 401 && typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('api:unauthorized'));
+    if (
+      response?.status === 401 &&
+      original &&
+      !original._retry &&
+      !isAuthRoute
+    ) {
+      original._retry = true;
+      try {
+        await refreshSession();
+        return api(original);
+      } catch {
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('api:unauthorized'));
+        }
+      }
     }
 
+    const data = response?.data;
     return Promise.reject(
       new ApiError(data?.message ?? data?.error ?? '', {
         status: response?.status ?? 0,
