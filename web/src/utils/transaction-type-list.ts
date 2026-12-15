@@ -1,14 +1,20 @@
+import { TransactionType } from '@/@types';
+
 export const transactionTypeList = [
   {
     label: 'Depósito',
-    value: 'DEPOSIT',
+    value: TransactionType.DEPOSITO,
   },
   {
     label: 'Despesa',
-    value: 'EXPENSE',
+    value: TransactionType.DESPESA,
   },
   {
     label: 'Investimento',
-    value: 'INVESTMENT',
+    value: TransactionType.INVESTIMENTO,
+  },
+  {
+    label: 'Transferência',
+    value: TransactionType.TRANSFERENCIA,
   },
 ];

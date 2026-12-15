@@ -1,27 +1,28 @@
+import { PaymentMethod } from '@/@types';
+
 export const paymentList = [
   {
     label: 'Dinheiro',
-    value: 'CASH',
+    value: PaymentMethod.DINHEIRO,
   },
   {
     label: 'Pix',
-    value: 'PIX',
+    value: PaymentMethod.PIX,
   },
   {
     label: 'Cartão de Crédito',
-    value: 'CREDIT_CARD',
+    value: PaymentMethod.CREDITO,
   },
   {
     label: 'Cartão de Débito',
-    value: 'DEBIT_CARD',
+    value: PaymentMethod.DEBITO,
+  },
+  {
+    label: 'Boleto',
+    value: PaymentMethod.BOLETO,
   },
   {
     label: 'Transferência bancária',
-    value: 'BANK_TRANSFER',
+    value: PaymentMethod.TRANSFERENCIA,
   },
-  {
-    label: 'Comprovante bancário',
-    value: 'BANK_SLIP',
-  },
-  { label: 'Outro', value: 'OTHER' },
 ];
