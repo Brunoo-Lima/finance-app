@@ -9,12 +9,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.*;
+import java.time.temporal.ChronoUnit;
 
 @Service
 public class TokenService {
 
     @Value("${api.security.token.secret}")
     private String secret;
+    private static final long ACCESS_TOKEN_MINUTES = 15;
 
     public String generateToken(User user){
         try {
@@ -49,6 +51,6 @@ public class TokenService {
     }
 
     private Instant generateExpirationDate(){
-        return LocalDateTime.now().plusHours(1).toInstant(ZoneOffset.of("-03:00"));
+        return Instant.now().plus(ACCESS_TOKEN_MINUTES, ChronoUnit.MINUTES);
     }
 }
