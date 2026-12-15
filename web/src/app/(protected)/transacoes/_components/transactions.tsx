@@ -10,6 +10,9 @@ import { Filters } from './filters/filters';
 import dynamic from 'next/dynamic';
 import Loading from '@/components/ui/loading/loading';
 import { ButtonCalendar } from '../../dashboard/_components/button-calendar/button-calendar';
+import { useGetTransactions } from '@/api';
+import { Skeleton } from '@/components/ui/loading/skeleton-pulse/skeleton-pulse';
+import { transactionTypeList } from '@/utils/transaction-type-list';
 
 const TableData = dynamic(
   () => import('./table-data/table-data').then((mod) => mod.TableData),
@@ -20,26 +23,27 @@ const TableData = dynamic(
 );
 
 export const Transactions = () => {
-  const {
-    paginatedData,
-    handlePageChange,
-    totalPages,
-    page,
-    selectedTypeTransaction,
-    setSelectedTypeTransaction,
-    searchTerm,
-    handleSearch,
-  } = useTransactions();
+  const { handlePageChange, page, filters, updateFilters } = useTransactions();
 
-  const isEmpty = paginatedData?.length === 0;
+  const { data: transactions } = useGetTransactions({ page, size: 10 });
+
+  if (!transactions) {
+    return <Skeleton />;
+  }
+
+  const isEmpty = transactions.list.length === 0;
 
   return (
     <div className={s.transactions__wrapper}>
       <div className={s.header__transactions}>
         <InputSearch
           placeholder="Pesquisar transação"
-          value={searchTerm}
-          onChange={(e) => handleSearch(e.target.value)}
+          value={filters.search}
+          onChange={(e) =>
+            updateFilters({
+              search: e.target.value,
+            })
+          }
         />
 
         <div className={s.filters__container}>
@@ -52,22 +56,11 @@ export const Transactions = () => {
                 label: 'Todas',
                 value: '',
               },
-              {
-                label: 'Depósito',
-                value: 'DEPOSIT',
-              },
-              {
-                label: 'Despesa',
-                value: 'EXPENSE',
-              },
-              {
-                label: 'Investimento',
-                value: 'INVESTMENT',
-              },
+              ...transactionTypeList,
             ]}
             icon={<FilterIcon size={16} color="#ffffff" />}
-            value={selectedTypeTransaction}
-            onChange={(e) => setSelectedTypeTransaction(e as any)}
+            value={filters.type}
+            onChange={(e) => updateFilters({ type: e })}
             placeholder="Selecione"
           />
 
@@ -75,12 +68,12 @@ export const Transactions = () => {
         </div>
       </div>
 
-      <TableData data={paginatedData} isEmpty={isEmpty} />
+      <TableData data={transactions.list} isEmpty={isEmpty} />
 
-      {!isEmpty && paginatedData.length > 7 && (
+      {!isEmpty && transactions.list.length > 1 && (
         <Pagination
-          currentPage={page}
-          totalPages={totalPages}
+          currentPage={transactions.page}
+          totalPages={transactions.totalPages}
           onPageChange={handlePageChange}
           marginLeft="auto"
         />

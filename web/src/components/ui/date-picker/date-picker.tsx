@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { DayPicker } from 'react-day-picker';
 import { ptBR } from 'date-fns/locale';
-import { format } from 'date-fns';
+import { format, isValid } from 'date-fns';
 import s from './_date-picker.module.scss';
 import { CalendarIcon } from 'lucide-react';
 
@@ -55,7 +55,8 @@ export function DatePicker({
     setOpen(false);
   }
 
-  const displayValue = selected ? format(selected, 'dd/MM/yyyy') : '';
+  const displayValue =
+    selected && isValid(selected) ? format(selected, 'dd/MM/yyyy') : '';
 
   return (
     <div className={s.wrapper} ref={containerRef}>

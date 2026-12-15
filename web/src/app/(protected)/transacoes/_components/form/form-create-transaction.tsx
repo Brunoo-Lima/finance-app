@@ -1,8 +1,7 @@
 import { Controller, useForm } from 'react-hook-form';
-import { useTransactions } from '@/hooks/use-transactions';
 import {
-  Category,
-  TransactionPayment,
+  TransactionCategory,
+  PaymentMethod,
   TransactionType,
 } from '@/@types/ITransaction';
 import s from './_form.module.scss';
@@ -19,11 +18,13 @@ import { Dropdown } from '@/components/ui/dropdown/dropdown';
 
 import { formatCurrencyInput, parseCurrency } from '@/utils/format-currency';
 import { toast } from 'sonner';
-import { categoryListSelect } from '@/utils/category-list';
+import { transactionCategoryList } from '@/utils/transaction-category-list';
 import { transactionTypeList } from '@/utils/transaction-type-list';
 import { paymentList } from '@/utils/payment-list';
 import { DatePicker } from '@/components/ui/date-picker/date-picker';
-import { format } from 'date-fns';
+import { getErrorMessage } from '@/utils/error-get-message';
+import { createEventKey, useCreateTransaction } from '@/api';
+import { useRef } from 'react';
 
 interface IFormCreateTransactionProps {
   onClose: () => void;
@@ -39,40 +40,27 @@ export const FormCreateTransaction = ({
     control,
     handleSubmit,
     formState: { errors },
-    setError,
-    clearErrors,
-    watch,
   } = useForm<ITransactionFormSchema>({
     resolver: zodResolver(transactionFormSchema),
     defaultValues: {
-      name: '',
+      title: '',
       amount: '',
-      category: 'EDUCATION',
-      transactionType: 'DEPOSIT',
-      payment: 'BANK_SLIP',
+      category: 'ALIMENTACAO',
+      transactionType: 'DEPOSITO',
+      payment: 'PIX',
       date: new Date(),
     },
     mode: 'onChange',
   });
+  const eventKey = useRef(createEventKey());
 
-  const { addTransaction } = useTransactions();
-
-  const amountWatch = watch('amount');
-
-  const isValidSubmit = () => {
-    let isValid = true;
-
-    if (!amountWatch || parseCurrency(amountWatch) === 0) {
-      setError('amount', {
-        message: 'O valor deve ser maior que zero',
-      });
-      isValid = false;
-    } else {
-      clearErrors('amount');
-    }
-
-    return isValid;
-  };
+  const { mutate, isPending } = useCreateTransaction({
+    onSuccess: () => {
+      toast.success('Transação criada');
+      onSave();
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
 
   const handleInputValueNumber = (e: React.ChangeEvent<HTMLInputElement>) => {
     const formatted = formatCurrencyInput(e.target.value);
@@ -80,28 +68,15 @@ export const FormCreateTransaction = ({
   };
 
   const onSubmit = (data: ITransactionFormSchema) => {
-    if (!isValidSubmit()) return;
-
-    try {
-      const updatedData = {
-        ...data,
-        name: data.name,
-        amount: parseCurrency(data.amount),
-        type: TransactionType[
-          data.transactionType as keyof typeof TransactionType
-        ],
-        category: Category[data.category as keyof typeof Category],
-        payment:
-          TransactionPayment[data.payment as keyof typeof TransactionPayment],
-        created_at: format(data.date, 'dd/MM/yyyy'),
-        date: format(data.date, 'dd/MM/yyyy'),
-      };
-
-      addTransaction(updatedData);
-      onSave();
-    } catch (error) {
-      toast.error('Erro ao criar transação.');
-    }
+    mutate({
+      title: data.title,
+      amount: parseCurrency(data.amount),
+      type: TransactionType[data.transactionType],
+      category: TransactionCategory[data.category],
+      payment: PaymentMethod[data.payment],
+      date: data.date.toISOString(),
+      eventKey: eventKey.current,
+    });
   };
 
   return (
@@ -115,9 +90,9 @@ export const FormCreateTransaction = ({
               <Input.Label>Título</Input.Label>
               <Input.FormField
                 placeholder="Digite o titulo"
-                {...register('name')}
+                {...register('title')}
               />
-              <Input.ErrorMessage message={errors.name?.message} />
+              <Input.ErrorMessage message={errors.title?.message} />
             </Input.Root>
 
             <Input.Root>
@@ -139,7 +114,7 @@ export const FormCreateTransaction = ({
                   <Dropdown
                     label="Categoria"
                     {...field}
-                    options={categoryListSelect}
+                    options={transactionCategoryList}
                     value={field.value}
                     onChange={field.onChange}
                     placeholder="Selecione"
@@ -217,8 +192,8 @@ export const FormCreateTransaction = ({
               Cancelar
             </Button>
 
-            <Button variant="default" type="submit">
-              Salvar
+            <Button variant="default" type="submit" disabled={isPending}>
+              {isPending ? 'Salvando...' : 'Salvar'}
             </Button>
           </Modal.Footer>
         </form>

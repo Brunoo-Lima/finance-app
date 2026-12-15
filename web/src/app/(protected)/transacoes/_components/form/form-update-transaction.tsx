@@ -1,10 +1,10 @@
 import { Controller, useForm } from 'react-hook-form';
-import { useTransactions } from '@/hooks/use-transactions';
 import {
-  Category,
+  TransactionCategory,
   ITransaction,
-  TransactionPayment,
+  PaymentMethod,
   TransactionType,
+  IUpdateTransactionRequest,
 } from '@/@types/ITransaction';
 import s from './_form.module.scss';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,18 +17,19 @@ import { ModalBackground } from '@/components/ui/modal-background';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button/button';
 import { Dropdown } from '@/components/ui/dropdown/dropdown';
-
 import {
   formatCurrencyBR,
   formatCurrencyInput,
   parseCurrency,
 } from '@/utils/format-currency';
-import { formatDateInput, isValidDateInput } from '@/utils/format-date';
-import { format, parse } from 'date-fns';
-import { categoryListSelect } from '@/utils/category-list';
+import { parse, parseISO } from 'date-fns';
 import { DatePicker } from '@/components/ui/date-picker/date-picker';
 import { paymentList } from '@/utils/payment-list';
 import { transactionTypeList } from '@/utils/transaction-type-list';
+import { transactionCategoryList } from '@/utils/transaction-category-list';
+import { useUpdateTransaction } from '@/api';
+import { toast } from 'sonner';
+import { getErrorMessage } from '@/utils/error-get-message';
 
 interface IFormUpdateTransactionProps {
   onClose: () => void;
@@ -46,47 +47,28 @@ export const FormUpdateTransaction = ({
     control,
     handleSubmit,
     formState: { errors },
-    setError,
-    clearErrors,
-    watch,
   } = useForm<ITransactionFormSchema>({
     resolver: zodResolver(transactionFormSchema),
     defaultValues: {
-      name: transaction ? transaction.name : '',
+      title: transaction ? transaction.title : '',
       amount: transaction ? formatCurrencyBR(transaction.amount) : '',
-      category: transaction ? String(transaction.category) : ('OTHER' as any),
-      transactionType: transaction
-        ? String(transaction.type)
-        : ('DEPOSIT' as any),
-      payment: transaction ? String(transaction.payment) : ('CASH' as any),
-
+      category: transaction ? transaction.category : 'AGUA',
+      transactionType: transaction ? transaction.type : 'DEPOSITO',
+      payment: transaction ? transaction.payment : 'PIX',
       date: transaction
-        ? parse(transaction.date, 'dd/MM/yyyy', new Date())
+        ? parse(transaction.date.slice(0, 10), 'yyyy-MM-dd', new Date())
         : new Date(),
     },
     mode: 'onChange',
   });
 
-  const { editTransaction } = useTransactions();
-
-  const amountWatch = watch('amount');
-
-  const isValidSubmit = () => {
-    let isValid = true;
-
-    if (!transaction) {
-      if (!amountWatch || parseCurrency(amountWatch) === 0) {
-        setError('amount', {
-          message: 'O valor deve ser maior que zero',
-        });
-        isValid = false;
-      } else {
-        clearErrors('amount');
-      }
-    }
-
-    return isValid;
-  };
+  const { mutate, isPending } = useUpdateTransaction({
+    onSuccess: () => {
+      toast.success('Transação atualizada');
+      onSave();
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
 
   const handleInputValueNumber = (e: React.ChangeEvent<HTMLInputElement>) => {
     const formatted = formatCurrencyInput(e.target.value);
@@ -94,24 +76,21 @@ export const FormUpdateTransaction = ({
   };
 
   const onSubmit = (data: ITransactionFormSchema) => {
-    if (!isValidSubmit()) return;
-
     if (transaction) {
-      const newTransaction: ITransaction = {
-        ...transaction,
-        name: data.name,
+      const updatedTransaction: IUpdateTransactionRequest = {
+        title: data.title,
         amount: parseCurrency(data.amount),
-        type: TransactionType[
-          data.transactionType as keyof typeof TransactionType
-        ],
-        category: Category[data.category as keyof typeof Category],
-        payment:
-          TransactionPayment[data.payment as keyof typeof TransactionPayment],
-        created_at: format(data.date, 'dd/MM/yyyy'),
+        type: TransactionType[data.transactionType],
+        category: TransactionCategory[data.category],
+        payment: PaymentMethod[data.payment],
+        date: data.date.toISOString(),
       };
-      editTransaction(newTransaction);
+
+      mutate({
+        id: transaction.id,
+        body: updatedTransaction,
+      });
     }
-    onSave();
   };
 
   return (
@@ -125,9 +104,9 @@ export const FormUpdateTransaction = ({
               <Input.Label>Título</Input.Label>
               <Input.FormField
                 placeholder="Digite o titulo"
-                {...register('name')}
+                {...register('title')}
               />
-              <Input.ErrorMessage message={errors.name?.message} />
+              <Input.ErrorMessage message={errors.title?.message} />
             </Input.Root>
 
             <Input.Root>
@@ -149,7 +128,7 @@ export const FormUpdateTransaction = ({
                   <Dropdown
                     label="Categoria"
                     {...field}
-                    options={categoryListSelect}
+                    options={transactionCategoryList}
                     value={field.value}
                     onChange={field.onChange}
                     placeholder="Selecione"
@@ -227,8 +206,8 @@ export const FormUpdateTransaction = ({
               Cancelar
             </Button>
 
-            <Button variant="default" type="submit">
-              Salvar
+            <Button variant="default" type="submit" disabled={isPending}>
+              {isPending ? 'Salvando...' : 'Salvar'}
             </Button>
           </Modal.Footer>
         </form>

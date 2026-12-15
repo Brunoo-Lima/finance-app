@@ -32,8 +32,8 @@ export const CardTransaction = ({ transaction }: ICardTransactionProps) => {
         </div>
 
         <div className={s.info__data}>
-          <p>{transaction.name}</p>
-          <span>{format(transaction.created_at, 'dd/MM/yyyy')}</span>
+          <p>{transaction.title}</p>
+          <span>{format(transaction.date, 'dd/MM/yyyy')}</span>
         </div>
       </div>
 

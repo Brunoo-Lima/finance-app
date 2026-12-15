@@ -1,253 +1,122 @@
 'use client';
 
 import {
-  Category,
+  TransactionCategory,
   ITransaction,
-  TransactionPayment,
+  PaymentMethod,
   TransactionType,
 } from '@/@types/ITransaction';
 import { usePagination } from '@/hooks/use-pagination';
-import { useLocalStorage } from '@/hooks/use-local-storage';
-import { createContext, ReactNode, useEffect, useMemo, useState } from 'react';
+import { createContext, ReactNode, useMemo, useState } from 'react';
 import { endOfMonth, startOfMonth } from 'date-fns';
 import { useDashboard } from '@/hooks/use-dashboard';
+import { useCreateTransaction } from '@/api';
 
 export const TransactionsContext = createContext<
   ITransactionsContextProps | undefined
 >(undefined);
 
 interface ITransactionsContextProps {
-  paginatedData: ITransaction[];
   page: number;
-  totalPages: number;
-  searchTerm: string;
-  balance: number;
-  selectedCategory: Category | '';
-  setSelectedCategory: React.Dispatch<React.SetStateAction<Category | ''>>;
-  selectedTypeTransaction: TransactionType | '';
-  setSelectedTypeTransaction: React.Dispatch<
-    React.SetStateAction<TransactionType | ''>
-  >;
-  selectedTransactionId: number | null;
-  selectedMethodPayment: TransactionPayment | '';
-  setSelectedMethodPayment: React.Dispatch<
-    React.SetStateAction<TransactionPayment | ''>
-  >;
-
+  filters: TransactionFilters;
+  selectedTransactionId: string | null;
   deleteDataUser: boolean;
-
-  investmentBalance: number;
-  expenseBalance: number;
-  revenueBalance: number;
-  totalsByCategory: Record<string, { total: number; types: Set<string> }>;
-  grandTotal: number;
   allTransactions: ITransaction[];
 
   handlePageChange: (page: number) => void;
-  handleSearch: (term: string) => void;
-  handleAddBalance: (value: number) => void;
-  addTransaction: (transaction: Omit<ITransaction, 'id'>) => void;
-  editTransaction: (transaction: ITransaction) => void;
-  handleDeleteTransaction: (id: number) => void;
-  handleSelectedTransactionId: (id: number) => void;
+  handleSelectedTransactionId: (id: string) => void;
   handleDeleteDataUser: () => void;
+
+  // updateFilter: <K extends keyof TransactionFilters>(
+  //   key: K,
+  //   value: TransactionFilters[K],
+  // ) => void;
+
+  updateFilters: (values: Partial<TransactionFilters>) => void;
+  clearFilters: () => void;
 }
 
 interface ITransactionsProvider {
   children: ReactNode;
 }
 
+type TransactionFilters = {
+  search: string;
+  category: TransactionCategory | '';
+  type: TransactionType | '';
+  payment: PaymentMethod | '';
+};
+
+const initialFilters: TransactionFilters = {
+  search: '',
+  category: '',
+  type: '',
+  payment: '',
+};
+
 export function TransactionsProvider({ children }: ITransactionsProvider) {
-  const [searchTerm, setSearchTerm] = useState<string>('');
-  const [balance, setBalance] = useState<number>(0);
-  const [transactions, setTransactions] = useLocalStorage<ITransaction[]>(
-    'transactions',
-    [],
-  );
-  const [selectedCategory, setSelectedCategory] = useState<Category | ''>('');
-  const [selectedTypeTransaction, setSelectedTypeTransaction] = useState<
-    TransactionType | ''
-  >('');
+  const [transactions, setTransactions] = useState<ITransaction[]>([]);
+  const [filters, setFilters] = useState(initialFilters);
+
   const [selectedTransactionId, setSelectedTransactionId] = useState<
-    number | null
+    string | null
   >(null);
-  const [selectedMethodPayment, setSelectedMethodPayment] = useState<
-    TransactionPayment | ''
-  >('');
+
   const [deleteDataUser, setDeleteDataUser] = useState<boolean>(false);
   const itemsPerPage = 7;
   const { from, to } = useDashboard();
 
+  const transactionMutation = useCreateTransaction();
+
+  const { search, category, type, payment } = filters;
+
   const filtered = useMemo(() => {
     return transactions.filter((item) => {
       const matchesSearch =
-        !searchTerm.trim() ||
-        item.name.toLowerCase().includes(searchTerm.toLowerCase());
+        !search.trim() ||
+        item.title.toLowerCase().includes(search.toLowerCase());
 
-      const matchesCategory =
-        !selectedCategory || item.category === selectedCategory;
+      const matchesCategory = !category || item.category === category;
+      const matchesType = !type || item.type === type;
+      const matchesPayment = !payment || item.payment === payment;
 
-      const matchesType =
-        !selectedTypeTransaction || item.type === selectedTypeTransaction;
-
-      const matchesPayment =
-        !selectedMethodPayment || item.payment === selectedMethodPayment;
-
-      const itemDate = new Date(item.created_at);
-      const matchesDate =
-        !from && !to
-          ? true
-          : itemDate >= startOfMonth(from!) && itemDate <= endOfMonth(to!);
-
-      return (
-        matchesSearch &&
-        matchesCategory &&
-        matchesType &&
-        matchesPayment &&
-        matchesDate
-      );
+      return matchesSearch && matchesCategory && matchesType && matchesPayment;
     });
-  }, [
-    searchTerm,
-    transactions,
-    selectedCategory,
-    selectedTypeTransaction,
-    selectedMethodPayment,
-    from,
-    to,
-  ]);
+  }, [transactions, filters]);
 
-  const { page, totalPages, handlePageChange, paginatedData } = usePagination(
-    filtered,
-    itemsPerPage,
-  );
+  const { page, handlePageChange } = usePagination(filtered, itemsPerPage);
 
-  const investmentBalance = useMemo(
-    () =>
-      filtered.reduce(
-        (acc, item) => (item.type === 'INVESTMENT' ? acc + item.amount : acc),
-        0,
-      ),
-    [filtered],
-  );
+  // function updateFilter<K extends keyof TransactionFilters>(
+  //   key: K,
+  //   value: TransactionFilters[K],
+  // ) {
+  //   setFilters((prev) => ({
+  //     ...prev,
+  //     [key]: value,
+  //   }));
 
-  const revenueBalance = useMemo(
-    () =>
-      filtered.reduce(
-        (acc, item) => (item.type === 'DEPOSIT' ? acc + item.amount : acc),
-        0,
-      ),
-    [filtered],
-  );
+  //   handlePageChange(1);
+  // }
 
-  const expenseBalance = useMemo(
-    () =>
-      filtered.reduce(
-        (acc, item) => (item.type === 'EXPENSE' ? acc + item.amount : acc),
-        0,
-      ),
-    [filtered],
-  );
+  const updateFilters = (values: Partial<TransactionFilters>) => {
+    setFilters((prev) => ({
+      ...prev,
+      ...values,
+    }));
 
-  const totalsByCategory = useMemo(
-    () =>
-      filtered.reduce(
-        (acc, transaction) => {
-          const { category, type, amount } = transaction;
-          if (!acc[category])
-            acc[category] = { total: 0, types: new Set<string>() };
-          acc[category].total += amount;
-          acc[category].types.add(type);
-          return acc;
-        },
-        {} as Record<string, { total: number; types: Set<string> }>,
-      ),
-    [filtered],
-  );
-
-  const grandTotal = Object.values(totalsByCategory).reduce(
-    (acc, item) => acc + item.total,
-    0,
-  );
-
-  useEffect(() => {
-    const balanceStored = localStorage.getItem('balance');
-    if (balanceStored) {
-      setBalance(parseFloat(balanceStored));
-    }
-  }, [setBalance]);
-
-  useEffect(() => {
-    if (deleteDataUser) {
-      localStorage.removeItem('transactions');
-      localStorage.removeItem('balance');
-      localStorage.removeItem('goals');
-      setTransactions([]);
-      setBalance(0);
-    }
-  }, [deleteDataUser, setTransactions, setBalance]);
-
-  const handleSearch = (term: string) => {
-    setSearchTerm(term);
     handlePageChange(1);
   };
 
-  const handleAddBalance = (value: number) => {
-    setBalance((prev) => {
-      const newBalance = prev + value;
-      localStorage.setItem('balance', newBalance.toString());
-      return newBalance;
-    });
-  };
+  // async function addTransaction(transaction: Omit<ITransaction, 'id'>) {
+  //   try {
+  //     await transactionMutation.mutateAsync(transaction);
+  //   } catch (error) {
+  //     toast.error(getErrorMessage(error));
+  //   }
+  // }
 
-  function calculateBalance(transactions: ITransaction[]): number {
-    return transactions.reduce((total, transaction) => {
-      if (transaction.type === 'DEPOSIT') return total + transaction.amount;
-      if (transaction.type === 'EXPENSE') return total - transaction.amount;
-      if (transaction.type === 'INVESTMENT') return total - transaction.amount;
-      return total;
-    }, 0);
-  }
-
-  function addTransaction(transaction: Omit<ITransaction, 'id'>) {
-    const newId =
-      transactions.length > 0
-        ? Math.max(...transactions.map((t) => t.id)) + 1
-        : 1;
-    const newTransaction = { ...transaction, id: newId };
-
-    const updatedTransactions = [...transactions, newTransaction];
-    setTransactions(updatedTransactions);
-
-    localStorage.setItem('transactions', JSON.stringify(updatedTransactions));
-
-    const newBalance = calculateBalance(updatedTransactions);
-    setBalance(newBalance);
-    localStorage.setItem('balance', newBalance.toString());
-  }
-
-  function editTransaction(transaction: ITransaction) {
-    const updatedTransactions = transactions.map((t) =>
-      t.id === transaction.id ? transaction : t,
-    );
-    setTransactions(updatedTransactions);
-
-    localStorage.setItem('transactions', JSON.stringify(updatedTransactions));
-
-    const newBalance = calculateBalance(updatedTransactions);
-    setBalance(newBalance);
-    localStorage.setItem('balance', newBalance.toString());
-  }
-
-  const handleSelectedTransactionId = (id: number) => {
+  const handleSelectedTransactionId = (id: string) => {
     setSelectedTransactionId(id);
-  };
-
-  const handleDeleteTransaction = (id: number) => {
-    const updatedTransactions = transactions.filter((t) => t.id !== id);
-
-    setTransactions(updatedTransactions);
-    localStorage.setItem('transactions', JSON.stringify(updatedTransactions));
   };
 
   const handleDeleteDataUser = () => {
@@ -255,31 +124,14 @@ export function TransactionsProvider({ children }: ITransactionsProvider) {
   };
 
   const contextValue = {
-    paginatedData,
     page,
-    totalPages,
-    searchTerm,
-    balance,
-    selectedCategory,
-    setSelectedCategory,
-    selectedTypeTransaction,
-    setSelectedTypeTransaction,
     selectedTransactionId,
-    selectedMethodPayment,
-    setSelectedMethodPayment,
+    filters,
+    updateFilters,
+    clearFilters: () => setFilters(initialFilters),
     deleteDataUser,
-    addTransaction,
     allTransactions: transactions,
-    editTransaction,
-    investmentBalance,
-    expenseBalance,
-    revenueBalance,
-    totalsByCategory,
-    grandTotal,
     handlePageChange,
-    handleSearch,
-    handleAddBalance,
-    handleDeleteTransaction,
     handleSelectedTransactionId,
     handleDeleteDataUser,
   };
