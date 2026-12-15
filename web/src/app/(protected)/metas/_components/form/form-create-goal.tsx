@@ -6,17 +6,18 @@ import * as Input from '@/components/ui/input/input';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
-  goalFormSchema,
-  IGoalFormSchema,
+  createGoalFormSchema,
+  ICreateGoalFormSchema,
 } from '@/validations/goal-form-schema';
 import { toast } from 'sonner';
 import { Dropdown } from '@/components/ui/dropdown/dropdown';
-import { categoryListSelect } from '@/utils/category-list';
-import { useGoals } from '@/hooks/use-goals';
 import { formatCurrencyInput, parseCurrency } from '@/utils/format-currency';
-import { useEffect } from 'react';
 import { DatePicker } from '@/components/ui/date-picker/date-picker';
-import { format } from 'date-fns';
+import { createEventKey, useCreateGoal } from '@/api';
+import { getErrorMessage } from '@/utils/error-get-message';
+import { GoalCategory, GoalStatus } from '@/@types';
+import { useRef } from 'react';
+import { goalCategoryList } from '@/utils/goal-category-list';
 
 interface IFormCreateGoalProps {
   onClose: () => void;
@@ -28,89 +29,46 @@ export const FormCreateGoal = ({ onClose, onSave }: IFormCreateGoalProps) => {
     register,
     control,
     handleSubmit,
-    formState: { errors, isSubmitting },
-    watch,
-    setError,
-    clearErrors,
-  } = useForm<IGoalFormSchema>({
-    resolver: zodResolver(goalFormSchema),
+    formState: { errors },
+  } = useForm<ICreateGoalFormSchema>({
+    resolver: zodResolver(createGoalFormSchema),
     defaultValues: {
-      name: '',
-      category: '',
-      contributionMonthly: '',
-      valueAchieved: '',
-      valueTotal: '',
+      title: '',
+      category: 'EDUCACAO' as GoalCategory,
+      monthlyContribution: '',
+      amountSaved: '',
+      targetValue: '',
+      status: 'IN_PROGRESS',
       dateFinal: new Date(),
     },
     mode: 'onChange',
   });
 
-  const { addGoals } = useGoals();
-
-  const valueTotalWatch = watch('valueTotal');
-  const contributionMonthlyWatch = watch('contributionMonthly');
-
-  useEffect(() => {
-    clearErrors('valueTotal');
-    clearErrors('contributionMonthly');
-  }, [clearErrors]);
-
-  const isValidSubmit = () => {
-    let isValid = true;
-
-    if (!valueTotalWatch || parseCurrency(valueTotalWatch) === 0) {
-      setError('valueTotal', {
-        message: 'O valor alvo deve ser maior que zero',
-      });
-      isValid = false;
-    } else {
-      clearErrors('valueTotal');
-    }
-
-    if (
-      !contributionMonthlyWatch ||
-      parseCurrency(contributionMonthlyWatch) === 0
-    ) {
-      setError('contributionMonthly', {
-        message: 'A contribuição mensal deve ser maior que zero',
-      });
-      isValid = false;
-    } else {
-      clearErrors('contributionMonthly');
-    }
-
-    return isValid;
-  };
+  const eventKey = useRef(createEventKey());
+  const { mutate, isPending } = useCreateGoal({
+    onSuccess: () => {
+      toast.success('Meta criada');
+      onSave();
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
 
   const handleInputValueNumber = (e: React.ChangeEvent<HTMLInputElement>) => {
     const formatted = formatCurrencyInput(e.target.value);
     e.target.value = formatted;
   };
 
-  const onSubmit: SubmitHandler<IGoalFormSchema> = async (data) => {
-    if (!isValidSubmit()) return;
-
-    try {
-      const newGoal = {
-        ...data,
-        valueTotal: parseCurrency(data.valueTotal),
-        valueAchieved: parseCurrency(data.valueAchieved),
-        contributionMonthly: parseCurrency(data.contributionMonthly),
-        dateFinal: format(data.dateFinal, 'dd/MM/yyyy'),
-      };
-
-      if (!isValidSubmit()) {
-        toast.error('Campos obrigatórios não preenchidos.');
-        return;
-      }
-
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      await addGoals(newGoal);
-
-      onSave();
-    } catch (error) {
-      toast.error('Erro ao criar meta.');
-    }
+  const onSubmit: SubmitHandler<ICreateGoalFormSchema> = (data) => {
+    mutate({
+      title: data.title,
+      targetValue: parseCurrency(data.targetValue),
+      amountSaved: parseCurrency(data.amountSaved),
+      monthlyContribution: parseCurrency(data.monthlyContribution),
+      category: data.category,
+      dateFinal: data.dateFinal.toISOString(),
+      status: data.status as GoalStatus,
+      eventKey: eventKey.current,
+    });
   };
 
   return (
@@ -125,52 +83,52 @@ export const FormCreateGoal = ({ onClose, onSave }: IFormCreateGoalProps) => {
               <Input.FormField
                 type="text"
                 placeholder="Digite o nome da meta"
-                {...register('name')}
+                {...register('title')}
               />
 
-              <Input.ErrorMessage message={errors?.name?.message} />
+              <Input.ErrorMessage message={errors?.title?.message} />
             </Input.Root>
 
             <Input.Root>
               <Input.Label>Valor alvo</Input.Label>
               <Input.FormField
                 placeholder="R$ 0,00"
-                {...register('valueTotal', {
+                {...register('targetValue', {
                   onChange: handleInputValueNumber,
                 })}
               />
 
-              <Input.ErrorMessage message={errors.valueTotal?.message} />
-              {valueTotalWatch === '0,00' && (
+              <Input.ErrorMessage message={errors.targetValue?.message} />
+              {/* {valueTotalWatch === '0,00' && (
                 <small className={s.input__error}>
                   O valor alvo precisa ser maior que zero.
                 </small>
-              )}
+              )} */}
             </Input.Root>
 
             <Input.Root>
               <Input.Label>Valor já economizado (opcional)</Input.Label>
               <Input.FormField
                 placeholder="R$ 0,00"
-                {...register('valueAchieved', {
+                {...register('amountSaved', {
                   onChange: handleInputValueNumber,
                 })}
               />
 
-              <Input.ErrorMessage message={errors.valueAchieved?.message} />
+              <Input.ErrorMessage message={errors.amountSaved?.message} />
             </Input.Root>
 
             <Input.Root>
               <Input.Label>Contribuição mensal</Input.Label>
               <Input.FormField
                 placeholder="R$ 0,00"
-                {...register('contributionMonthly', {
+                {...register('monthlyContribution', {
                   onChange: handleInputValueNumber,
                 })}
               />
 
               <Input.ErrorMessage
-                message={errors.contributionMonthly?.message}
+                message={errors.monthlyContribution?.message}
               />
             </Input.Root>
 
@@ -196,7 +154,7 @@ export const FormCreateGoal = ({ onClose, onSave }: IFormCreateGoalProps) => {
                   <Dropdown
                     label="Categoria"
                     {...field}
-                    options={categoryListSelect}
+                    options={goalCategoryList}
                     value={field.value}
                     onChange={field.onChange}
                     placeholder="Selecione"
@@ -209,14 +167,53 @@ export const FormCreateGoal = ({ onClose, onSave }: IFormCreateGoalProps) => {
                 </small>
               )}
             </div>
+
+            <div>
+              <Controller
+                control={control}
+                name="status"
+                render={({ field }) => (
+                  <Dropdown
+                    label="Status"
+                    {...field}
+                    options={[
+                      {
+                        label: 'Completo',
+                        value: 'COMPLETED',
+                      },
+                      {
+                        label: 'Cancelada',
+                        value: 'CANCELLED',
+                      },
+                      {
+                        label: 'Em progresso',
+                        value: 'IN_PROGRESS',
+                      },
+                      {
+                        label: 'Pendente',
+                        value: 'PENDING',
+                      },
+                    ]}
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Selecione"
+                  />
+                )}
+              />
+              {errors.status && (
+                <small className={s.error__message}>
+                  {errors.status.message}
+                </small>
+              )}
+            </div>
           </Modal.Content>
           <Modal.Footer className={s.modal__footer}>
             <Button variant="cancel" type="button" onClick={onClose}>
               Cancelar
             </Button>
 
-            <Button variant="default" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Salvando...' : 'Salvar'}
+            <Button variant="default" type="submit" disabled={isPending}>
+              {isPending ? 'Salvando...' : 'Salvar'}
             </Button>
           </Modal.Footer>
         </form>
