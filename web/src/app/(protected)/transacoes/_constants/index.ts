@@ -9,7 +9,6 @@ export const getTransactionType = (type: TransactionType): string => {
     [TransactionType.DESPESA]: 'Despesa',
     [TransactionType.INVESTIMENTO]: 'Investimento',
     [TransactionType.DEPOSITO]: 'Depósito',
-    [TransactionType.TRANSFERENCIA]: 'Transferência',
   };
 
   return labels[type] ?? type;
@@ -20,7 +19,6 @@ export const getTransactionTypeClass = (type: TransactionType): string => {
     [TransactionType.DESPESA]: 'expense',
     [TransactionType.INVESTIMENTO]: 'investment',
     [TransactionType.DEPOSITO]: 'deposit',
-    [TransactionType.TRANSFERENCIA]: 'transfer',
   };
 
   return classMap[type] ?? '';

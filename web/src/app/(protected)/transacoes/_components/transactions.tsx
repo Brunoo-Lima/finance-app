@@ -10,9 +10,12 @@ import { Filters } from './filters/filters';
 import dynamic from 'next/dynamic';
 import Loading from '@/components/ui/loading/loading';
 import { ButtonCalendar } from '../../dashboard/_components/button-calendar/button-calendar';
-import { useGetTransactions } from '@/api';
+import { useDeleteTransaction } from '@/api';
 import { Skeleton } from '@/components/ui/loading/skeleton-pulse/skeleton-pulse';
 import { transactionTypeList } from '@/utils/transaction-type-list';
+import { toast } from 'sonner';
+import { getErrorMessage } from '@/utils/error-get-message';
+import { TransactionCategory } from '@/@types';
 
 const TableData = dynamic(
   () => import('./table-data/table-data').then((mod) => mod.TableData),
@@ -23,15 +26,31 @@ const TableData = dynamic(
 );
 
 export const Transactions = () => {
-  const { handlePageChange, page, filters, updateFilters } = useTransactions();
+  const {
+    handlePageChange,
+    filters,
+    updateFilters,
+    transactions,
+    page,
+    totalPages,
+  } = useTransactions();
 
-  const { data: transactions } = useGetTransactions({ page, size: 10 });
+  const deleteMutation = useDeleteTransaction({
+    onSuccess: () => {
+      toast.success('Transação deletada com sucesso!');
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
+
+  const handleDeleteTransaction = (id: string) => {
+    deleteMutation.mutate(id);
+  };
 
   if (!transactions) {
     return <Skeleton />;
   }
 
-  const isEmpty = transactions.list.length === 0;
+  const isEmpty = transactions?.length === 0;
 
   return (
     <div className={s.transactions__wrapper}>
@@ -60,7 +79,7 @@ export const Transactions = () => {
             ]}
             icon={<FilterIcon size={16} color="#ffffff" />}
             value={filters.type}
-            onChange={(e) => updateFilters({ type: e })}
+            onChange={(e) => updateFilters({ type: e as any })}
             placeholder="Selecione"
           />
 
@@ -68,12 +87,16 @@ export const Transactions = () => {
         </div>
       </div>
 
-      <TableData data={transactions.list} isEmpty={isEmpty} />
+      <TableData
+        data={transactions ?? []}
+        isEmpty={isEmpty}
+        onDelete={handleDeleteTransaction}
+      />
 
-      {!isEmpty && transactions.list.length > 1 && (
+      {!isEmpty && transactions.length > 1 && (
         <Pagination
-          currentPage={transactions.page}
-          totalPages={transactions.totalPages}
+          currentPage={page}
+          totalPages={totalPages}
           onPageChange={handlePageChange}
           marginLeft="auto"
         />

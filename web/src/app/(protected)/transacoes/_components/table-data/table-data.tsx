@@ -3,9 +3,7 @@
 import { ITransaction } from '@/@types/ITransaction';
 import { TableRow } from './table-row';
 import s from './_table.module.scss';
-import { useState } from 'react';
 import { DialogDelete } from './dialog-delete/dialog-delete';
-import { DialogSuccess } from '@/components/ui/dialog/dialog-success';
 import { useModalState } from '@/hooks/use-modal-state';
 import { useTransactions } from '@/hooks/use-transactions';
 import dynamic from 'next/dynamic';
@@ -19,55 +17,37 @@ const FormUpdateTransaction = dynamic(
 );
 
 export type IModalType = 'edit' | 'delete';
-export type IActionType = 'edit' | 'delete';
 
 interface ITableDataProps {
   data: ITransaction[];
   isEmpty?: boolean;
+  onDelete: (id: string) => void;
 }
 
-export const TableData = ({ data, isEmpty }: ITableDataProps) => {
+export const TableData = ({ data, isEmpty, onDelete }: ITableDataProps) => {
+  const { activeModal, setActiveModal } = useModalState<IModalType, string>();
   const {
-    showSuccess,
-    setShowSuccess,
-    activeModal,
-    setActiveModal,
-    pendingAction,
-    setPendingAction,
-  } = useModalState<IModalType, IActionType>();
-  const {
-    handleDeleteTransaction,
     selectedTransactionId,
     handleSelectedTransactionId,
+    selectedTransaction,
+    handleSelectedTransaction,
   } = useTransactions();
-
-  const [selectedTransaction, setSelectedTransaction] =
-    useState<ITransaction | null>(null);
 
   const handleEditTransaction = (transaction: ITransaction) => {
     setActiveModal('edit');
-    setPendingAction('edit');
-    setSelectedTransaction(transaction);
+    handleSelectedTransaction(transaction);
   };
 
   const handleConfirmDelete = (id: string) => {
     handleSelectedTransactionId(id);
     setActiveModal('delete');
-    setPendingAction('delete');
   };
 
   const handleDelete = () => {
-    setActiveModal(null);
-    setShowSuccess(true);
-
     if (selectedTransactionId) {
-      handleDeleteTransaction(selectedTransactionId);
+      onDelete(selectedTransactionId);
+      setActiveModal(null);
     }
-  };
-
-  const handleSave = () => {
-    setShowSuccess(true);
-    setActiveModal(null);
   };
 
   return (
@@ -104,7 +84,6 @@ export const TableData = ({ data, isEmpty }: ITableDataProps) => {
         <FormUpdateTransaction
           transaction={selectedTransaction}
           onClose={() => setActiveModal(null)}
-          onSave={handleSave}
         />
       )}
 
@@ -112,19 +91,6 @@ export const TableData = ({ data, isEmpty }: ITableDataProps) => {
         <DialogDelete
           onConfirm={handleDelete}
           onClose={() => setActiveModal(null)}
-        />
-      )}
-
-      {showSuccess && (
-        <DialogSuccess
-          description={
-            pendingAction === 'edit'
-              ? 'Transação editada com sucesso.'
-              : 'Transação excluída com sucesso.'
-          }
-          onConfirm={() => {
-            setShowSuccess(false);
-          }}
         />
       )}
     </>
