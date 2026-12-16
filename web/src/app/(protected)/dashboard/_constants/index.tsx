@@ -31,7 +31,6 @@ const TRANSACTION_COLORS = {
   [TransactionType.DEPOSITO]: '#60c830',
   [TransactionType.DESPESA]: '#e93030',
   [TransactionType.INVESTIMENTO]: '#d5d5d5',
-  [TransactionType.TRANSFERENCIA]: '#d6ac21',
 } as const;
 
 export const TransactionIcon = ({ payment, type }: TransactionIconProps) => {

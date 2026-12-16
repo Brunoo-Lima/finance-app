@@ -1,58 +1,16 @@
+import {
+  PaymentMethod,
+  TransactionCategory as Category,
+  TransactionType,
+} from '@/@types';
 import { parseCurrency } from '@/utils/format-currency';
 import { z } from 'zod';
 
-const TransactionTypeEnum = z.enum([
-  'DEPOSITO',
-  'DESPESA',
-  'INVESTIMENTO',
-  'TRANSFERENCIA',
-]);
+const TransactionTypeEnum = z.enum(TransactionType);
 
-const PaymentMethodEnum = z.enum([
-  'PIX',
-  'DINHEIRO',
-  'CREDITO',
-  'DEBITO',
-  'BOLETO',
-  'TRANSFERENCIA',
-]);
+const PaymentMethodEnum = z.enum(PaymentMethod);
 
-const TransactionCategory = z.enum([
-  'REEMBOLSO',
-  'INTERNET',
-  'RENDIMENTOS',
-  'TRANSFERENCIA',
-  'ASSINATURAS',
-  'ENERGIA',
-  'VIAGENS',
-  'DIVIDENDOS',
-  'SALARIO',
-  'COMISSAO',
-  'VENDAS',
-  'TRANSPORTE',
-  'ALUGUEL',
-  'SUPERMERCADO',
-  'COMBUSTIVEL',
-  'TELEFONE',
-  'MORADIA',
-  'ALIMENTACAO',
-  'FREELANCE',
-  'AGUA',
-  'SEGUROS',
-  'OUTRAS_RECEITAS',
-  'EDUCACAO',
-  'BONUS',
-  'ENTRETENIMENTO',
-  'OUTROS',
-  'COMPRAS',
-  'VESTUARIO',
-  'IMPOSTOS',
-  'LAZER',
-  'INVESTIMENTOS',
-  'OUTRAS_DESPESAS',
-  'PRESENTES',
-  'SAUDE',
-]);
+const TransactionCategory = z.enum(Category);
 
 export const transactionFormSchema = z.object({
   title: z.string().min(1, 'Título é obrigatório'),

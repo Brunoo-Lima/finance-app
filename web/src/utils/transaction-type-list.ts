@@ -13,8 +13,4 @@ export const transactionTypeList = [
     label: 'Investimento',
     value: TransactionType.INVESTIMENTO,
   },
-  {
-    label: 'Transferência',
-    value: TransactionType.TRANSFERENCIA,
-  },
 ];

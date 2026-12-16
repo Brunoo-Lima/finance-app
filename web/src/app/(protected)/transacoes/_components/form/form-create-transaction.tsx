@@ -45,18 +45,18 @@ export const FormCreateTransaction = ({
     defaultValues: {
       title: '',
       amount: '',
-      category: 'ALIMENTACAO',
-      transactionType: 'DEPOSITO',
-      payment: 'PIX',
+      category: 'ALIMENTACAO' as TransactionCategory,
+      transactionType: 'DEPOSITO' as TransactionType,
+      payment: 'PIX' as PaymentMethod,
       date: new Date(),
     },
     mode: 'onChange',
   });
-  const eventKey = useRef(createEventKey());
 
+  const eventKey = useRef(createEventKey());
   const { mutate, isPending } = useCreateTransaction({
     onSuccess: () => {
-      toast.success('Transação criada');
+      toast.success('Transação criada com sucesso!');
       onSave();
     },
     onError: (error) => toast.error(getErrorMessage(error)),

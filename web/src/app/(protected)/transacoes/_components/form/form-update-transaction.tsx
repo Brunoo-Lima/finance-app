@@ -22,7 +22,7 @@ import {
   formatCurrencyInput,
   parseCurrency,
 } from '@/utils/format-currency';
-import { parse, parseISO } from 'date-fns';
+import { parse } from 'date-fns';
 import { DatePicker } from '@/components/ui/date-picker/date-picker';
 import { paymentList } from '@/utils/payment-list';
 import { transactionTypeList } from '@/utils/transaction-type-list';
@@ -33,13 +33,11 @@ import { getErrorMessage } from '@/utils/error-get-message';
 
 interface IFormUpdateTransactionProps {
   onClose: () => void;
-  onSave: () => void;
   transaction?: ITransaction | null;
 }
 
 export const FormUpdateTransaction = ({
   onClose,
-  onSave,
   transaction,
 }: IFormUpdateTransactionProps) => {
   const {
@@ -50,11 +48,11 @@ export const FormUpdateTransaction = ({
   } = useForm<ITransactionFormSchema>({
     resolver: zodResolver(transactionFormSchema),
     defaultValues: {
-      title: transaction ? transaction.title : '',
-      amount: transaction ? formatCurrencyBR(transaction.amount) : '',
-      category: transaction ? transaction.category : 'AGUA',
-      transactionType: transaction ? transaction.type : 'DEPOSITO',
-      payment: transaction ? transaction.payment : 'PIX',
+      title: transaction?.title,
+      amount: formatCurrencyBR(transaction?.amount || 0),
+      category: transaction?.category,
+      transactionType: transaction?.type,
+      payment: transaction?.payment,
       date: transaction
         ? parse(transaction.date.slice(0, 10), 'yyyy-MM-dd', new Date())
         : new Date(),
@@ -64,8 +62,8 @@ export const FormUpdateTransaction = ({
 
   const { mutate, isPending } = useUpdateTransaction({
     onSuccess: () => {
-      toast.success('Transação atualizada');
-      onSave();
+      toast.success('Transação atualizada com sucesso!');
+      onClose();
     },
     onError: (error) => toast.error(getErrorMessage(error)),
   });
