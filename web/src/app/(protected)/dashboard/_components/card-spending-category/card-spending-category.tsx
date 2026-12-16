@@ -8,8 +8,8 @@ import { useBalance } from '@/hooks/use-balance';
 import { TransactionCategory } from '@/@types';
 
 export const CardSpendingCategory = () => {
-  const { totalsByCategory, grandTotal, isLoading } = useBalance();
-  const isEmpty = totalsByCategory === 0;
+  const { expensesByCategory, grandTotal, isLoading } = useBalance();
+  const isEmpty = expensesByCategory.length === 0;
 
   return (
     <div
@@ -26,15 +26,15 @@ export const CardSpendingCategory = () => {
             <Skeleton type="title" width={'100%'} />
           </div>
         ) : (
-          Object.entries(totalsByCategory).map(([category, data]) => {
-            const percentage = Math.round((data.total / grandTotal) * 100);
+          expensesByCategory.map(({ category, total }) => {
+            const percentage = Math.round((total / grandTotal) * 100);
 
             return (
               <BarProgress
                 key={category}
                 title={getCategoryLabel(category as TransactionCategory)}
                 percentage={percentage}
-                value={data.total}
+                value={total}
               />
             );
           })

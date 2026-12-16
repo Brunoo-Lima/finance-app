@@ -5,24 +5,17 @@ import s from './_card-balance.module.scss';
 import { useEffect, useState } from 'react';
 import { ModalBalance } from '../modal-balance/modal-balance';
 import { useModalState } from '@/hooks/use-modal-state';
-import { DialogSuccess } from '@/components/ui/dialog/dialog-success';
 import { DialogConfirm } from '@/components/ui/dialog/dialog-confirm';
 import { formatCurrencyBR } from '@/utils/format-currency';
 import { useBalance } from '@/hooks/use-balance';
 
 export const CardBalance = () => {
-  const { balance, handleAddBalance } = useBalance();
+  const { accountBalance, handleAddBalance } = useBalance();
   const [tempBalance, setTempBalance] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isVisibleBalance, setIsVisibleBalance] = useState<boolean>(false);
-  const {
-    showSuccess,
-    setShowSuccess,
-    activeModal,
-    setActiveModal,
-    setShowConfirm,
-    showConfirm,
-  } = useModalState<string, string>();
+  const { activeModal, setActiveModal, setShowConfirm, showConfirm } =
+    useModalState<string, string>();
 
   useEffect(() => {
     if (tempBalance !== null) {
@@ -46,7 +39,6 @@ export const CardBalance = () => {
       handleAddBalance(tempBalance);
     }
     setShowConfirm(false);
-    setShowSuccess(true);
     setTempBalance(null);
   };
 
@@ -75,7 +67,7 @@ export const CardBalance = () => {
             <h2>
               {isVisibleBalance
                 ? [1, 2, 3, 4, 5].map((index) => <span key={index}></span>)
-                : formatCurrencyBR(balance)}
+                : formatCurrencyBR(accountBalance?.balance ?? 0)}
             </h2>
             {isVisibleBalance ? (
               <EyeIcon
@@ -105,15 +97,6 @@ export const CardBalance = () => {
             setTempBalance(null);
           }}
           onConfirm={handleOpenDialogConfirm}
-        />
-      )}
-
-      {showSuccess && (
-        <DialogSuccess
-          description="Saldo adicionado com sucesso!"
-          onConfirm={() => {
-            setShowSuccess(false);
-          }}
         />
       )}
 

@@ -2,17 +2,25 @@
 
 import dynamic from 'next/dynamic';
 import s from './_card-pie.module.scss';
-import { useTransactions } from '@/hooks/use-transactions';
 import Loading from '@/components/ui/loading/loading';
+import { ITransaction } from '@/@types';
+import { useBalance } from '@/hooks/use-balance';
 
 const PieChartCustom = dynamic(
   () => import('@/components/ui/charts/pie-chart/pie-chart-custom'),
   { ssr: false, loading: () => <Loading size={32} /> },
 );
 
-export const CardPieChart = () => {
-  const { allTransactions, investmentBalance, revenueBalance, expenseBalance } =
-    useTransactions();
+interface ICardPieChartProps {
+  allTransactions?: ITransaction[];
+  isLoading: boolean;
+}
+
+export const CardPieChart = ({
+  allTransactions,
+  isLoading,
+}: ICardPieChartProps) => {
+  const { investmentBalance, revenueBalance, expenseBalance } = useBalance();
 
   const total = revenueBalance + expenseBalance + investmentBalance;
 
@@ -41,11 +49,11 @@ export const CardPieChart = () => {
   const investmentPercentage =
     total > 0 ? Math.round((investmentBalance / total) * 100) : 0;
 
-  const isEmpty = allTransactions.length === 0;
+  const isEmpty = allTransactions?.length === 0;
 
   return (
     <div className={s.card__pie__chart_container}>
-      {isEmpty ? (
+      {isEmpty && !isLoading ? (
         <span>Não há dados</span>
       ) : (
         <div className={s.chart__container}>

@@ -5,14 +5,12 @@ import { useGetBalance, useGetTransactions } from '@/api';
 import { IBalance } from '@/@types';
 
 interface IBalanceContextProps {
-  balance: IBalance | undefined;
+  accountBalance: IBalance | undefined;
   isLoading: boolean;
-  investmentBalance: number | undefined;
-  expenseBalance: number | undefined;
-  revenueBalance: number | undefined;
-  totalsByCategory:
-    | Record<string, { total: number; types: Set<string> }>
-    | undefined;
+  investmentBalance: number;
+  expenseBalance: number;
+  revenueBalance: number;
+  expensesByCategory: { category: string; total: number }[];
   grandTotal: number;
   handleAddBalance: (value: number) => void;
 }
@@ -26,30 +24,28 @@ interface IBalanceProvider {
 }
 
 export function BalanceProvider({ children }: IBalanceProvider) {
-  const { data: balance, isLoading } = useGetBalance();
+  const { data: accountBalance, isLoading } = useGetBalance();
   const { data: transactions } = useGetTransactions();
 
   const investmentBalance = 0;
-  const revenueBalance = balance?.income;
-  const expenseBalance = balance?.expense;
+  const revenueBalance = accountBalance?.income ?? 0;
+  const expenseBalance = accountBalance?.expense ?? 0;
 
-  const totalsByCategory = useMemo(
-    () =>
-      transactions?.list.reduce(
-        (acc, transaction) => {
-          const { category, type, amount } = transaction;
-          if (!acc[category])
-            acc[category] = { total: 0, types: new Set<string>() };
-          acc[category].total += amount;
-          acc[category].types.add(type);
-          return acc;
-        },
-        {} as Record<string, { total: number; types: Set<string> }>,
-      ),
-    [transactions],
-  );
+  const expensesByCategory = useMemo(() => {
+    const list = transactions?.list ?? [];
 
-  const grandTotal = balance?.balance || 0;
+    const totals = list.reduce<Record<string, number>>((acc, t) => {
+      if (t.type !== 'DESPESA') return acc;
+      acc[t.category] = (acc[t.category] ?? 0) + t.amount;
+      return acc;
+    }, {});
+
+    return Object.entries(totals)
+      .map(([category, total]) => ({ category, total }))
+      .sort((a, b) => b.total - a.total);
+  }, [transactions]);
+
+  const grandTotal = accountBalance?.balance || 0;
 
   const handleAddBalance = (value: number) => {
     // setBalance((prev) => {
@@ -58,16 +54,26 @@ export function BalanceProvider({ children }: IBalanceProvider) {
     // });
   };
 
-  const contextValue = {
-    balance,
-    isLoading,
-    investmentBalance,
-    expenseBalance,
-    revenueBalance,
-    totalsByCategory,
-    grandTotal,
-    handleAddBalance,
-  };
+  const contextValue = useMemo(
+    () => ({
+      accountBalance,
+      isLoading,
+      investmentBalance,
+      expenseBalance,
+      revenueBalance,
+      expensesByCategory,
+      grandTotal,
+      handleAddBalance,
+    }),
+    [
+      accountBalance,
+      isLoading,
+      expenseBalance,
+      revenueBalance,
+      expensesByCategory,
+      grandTotal,
+    ],
+  );
 
   return (
     <BalanceContext.Provider value={contextValue}>
