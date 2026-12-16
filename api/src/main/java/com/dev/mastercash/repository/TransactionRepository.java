@@ -4,6 +4,7 @@ import com.dev.mastercash.entity.Transaction;
 import com.dev.mastercash.enums.TransactionType;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -11,7 +12,8 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 @Repository
-public interface TransactionRepository extends JpaRepository<Transaction, String> {
+public interface TransactionRepository
+        extends JpaRepository<Transaction, String>, JpaSpecificationExecutor<Transaction> {
 
     Page<Transaction> findByUserId(String userId, Pageable pageable);
 
