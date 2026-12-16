@@ -79,7 +79,7 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
         throw error;
       }
     },
-    [registerMutation],
+    [registerMutation, router],
   );
 
   const logout = useCallback(async () => {

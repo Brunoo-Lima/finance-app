@@ -1,13 +1,13 @@
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import ReactPaginate from "react-paginate";
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import ReactPaginate from 'react-paginate';
 
-import s from "./_pagination.module.scss";
+import s from './_pagination.module.scss';
 
 interface IPaginationProps {
   currentPage: number;
   totalPages: number;
   onPageChange: (selectedPage: number) => void;
-  marginLeft: "auto" | "0";
+  marginLeft: 'auto' | '0';
 }
 
 export const Pagination = ({
