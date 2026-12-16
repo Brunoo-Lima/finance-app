@@ -17,13 +17,11 @@ import { getErrorMessage } from '@/utils/error-get-message';
 interface IFormUpdateGoalStatusProps {
   selected: IGoal | null;
   onClose: () => void;
-  onSave: () => void;
 }
 
 export const FormUpdateGoalStatus = ({
   selected,
   onClose,
-  onSave,
 }: IFormUpdateGoalStatusProps) => {
   const {
     control,
@@ -40,7 +38,7 @@ export const FormUpdateGoalStatus = ({
   const { mutate, isPending } = useUpdateGoalStatus({
     onSuccess: () => {
       toast.success('Status da meta atualizado');
-      onSave();
+      onClose();
     },
     onError: (error) => toast.error(getErrorMessage(error)),
   });

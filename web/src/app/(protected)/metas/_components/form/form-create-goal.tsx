@@ -21,10 +21,9 @@ import { goalCategoryList } from '@/utils/goal-category-list';
 
 interface IFormCreateGoalProps {
   onClose: () => void;
-  onSave: () => void;
 }
 
-export const FormCreateGoal = ({ onClose, onSave }: IFormCreateGoalProps) => {
+export const FormCreateGoal = ({ onClose }: IFormCreateGoalProps) => {
   const {
     register,
     control,
@@ -47,8 +46,8 @@ export const FormCreateGoal = ({ onClose, onSave }: IFormCreateGoalProps) => {
   const eventKey = useRef(createEventKey());
   const { mutate, isPending } = useCreateGoal({
     onSuccess: () => {
-      toast.success('Meta criada');
-      onSave();
+      toast.success('Meta criada com sucesso!');
+      onClose();
     },
     onError: (error) => toast.error(getErrorMessage(error)),
   });

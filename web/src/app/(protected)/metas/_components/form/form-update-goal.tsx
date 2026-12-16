@@ -26,14 +26,9 @@ import { goalCategoryList } from '@/utils/goal-category-list';
 interface IFormUpdateGoalProps {
   selected: IGoal | null;
   onClose: () => void;
-  onSave: () => void;
 }
 
-export const FormUpdateGoal = ({
-  selected,
-  onClose,
-  onSave,
-}: IFormUpdateGoalProps) => {
+export const FormUpdateGoal = ({ selected, onClose }: IFormUpdateGoalProps) => {
   const {
     register,
     control,
@@ -57,8 +52,8 @@ export const FormUpdateGoal = ({
 
   const { mutate, isPending } = useUpdateGoal({
     onSuccess: () => {
-      toast.success('Meta atualizada');
-      onSave();
+      toast.success('Meta atualizada com sucesso!');
+      onClose();
     },
     onError: (error) => toast.error(getErrorMessage(error)),
   });
