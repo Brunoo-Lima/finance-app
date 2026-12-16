@@ -3,9 +3,11 @@ package com.dev.mastercash.entity;
 import com.dev.mastercash.enums.*;
 import com.dev.mastercash.exception.goal.GoalStatusErrorException;
 import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Entity
@@ -47,6 +49,10 @@ public class Goal {
 
     @Column(name = "completed_at")
     private Instant completedAt;
+
+    @CreationTimestamp
+    @Column(nullable = false,updatable = false)
+    private LocalDateTime createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
@@ -144,6 +150,15 @@ public class Goal {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    @PrePersist
+    public void prePersist() {
+        this.createdAt = LocalDateTime.now();
     }
 
     public void addContribution(BigDecimal amount) {
