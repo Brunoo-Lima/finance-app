@@ -52,3 +52,14 @@ export const updateGoalStatusFormSchema = z.object({
 export type IUpdateGoalStatusFormSchema = z.infer<
   typeof updateGoalStatusFormSchema
 >;
+
+export const addContributionFormSchema = z.object({
+  amount: z
+    .string()
+    .min(1, 'Valor é obrigatório')
+    .refine((v) => parseCurrency(v) > 0, 'O valor deve ser maior que zero'),
+});
+
+export type IAddContributionFormSchema = z.infer<
+  typeof addContributionFormSchema
+>;
