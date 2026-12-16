@@ -1,3 +1,8 @@
+:root {
+  --font-primary-next: var(--font-primary-next), sans-serif;
+  --font-secondary-next: var(--font-secondary-next), sans-serif;
+}
+
 *,
 *::after,
 *::before {
@@ -10,9 +15,12 @@
   scroll-behavior: smooth;
 }
 
-:root {
-  --font-primary: 'Geist', sans-serif;
-  --font-secondary: 'Sora', sans-serif;
+body {
+  font-family: var(--font-primary-next);
+  text-rendering: optimizeLegibility;
+  font-weight: 400;
+  color: var(--color-white);
+  background-color: var(--color-black);
 }
 
 input::-webkit-outer-spin-button,
@@ -54,11 +62,4 @@ html {
   @media (max-width: 1440px) {
     font-size: 93.75%;
   }
-}
-
-body {
-  font-family: var(--font-primary);
-  text-rendering: optimizeLegibility;
-
-  font-weight: 400;
 }

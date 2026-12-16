@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { SubmitHandler, useForm } from 'react-hook-form';
 import s from './_password-form.module.scss';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button/button';
@@ -9,15 +9,17 @@ import {
   IChangePasswordFormSchema,
 } from '@/validations/password-form-schema';
 import { InputPassword } from '@/components/ui/input/input-password/input-password';
-import { DialogSuccess } from '@/components/ui/dialog/dialog-success';
-import { useModalState } from '@/hooks/use-modal-state';
 import { useChangePassword } from '@/api/user';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/utils/error-get-message';
 
 export const PasswordForm = () => {
-  const changePassword = useChangePassword();
-  const { showSuccess, setShowSuccess } = useModalState<string, string>();
+  const changePassword = useChangePassword({
+    onSuccess: () => {
+      toast.success('Senha atualizada com sucesso!');
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
   const {
     register,
     handleSubmit,
@@ -32,16 +34,11 @@ export const PasswordForm = () => {
     resetOptions: { keepDirtyValues: true },
   });
 
-  const onSubmit = async (data: IChangePasswordFormSchema) => {
-    try {
-      await changePassword.mutateAsync({
-        currentPassword: data.currentPassword,
-        newPassword: data.password,
-      });
-      setShowSuccess(true);
-    } catch (error) {
-      toast.error(getErrorMessage(error));
-    }
+  const onSubmit: SubmitHandler<IChangePasswordFormSchema> = (data) => {
+    changePassword.mutate({
+      currentPassword: data.currentPassword,
+      newPassword: data.password,
+    });
   };
 
   return (
@@ -79,15 +76,6 @@ export const PasswordForm = () => {
           Atualizar senha
         </Button>
       </form>
-
-      {showSuccess && (
-        <DialogSuccess
-          description="A senha foi alterada com sucesso!"
-          onConfirm={() => {
-            setShowSuccess(false);
-          }}
-        />
-      )}
     </>
   );
 };

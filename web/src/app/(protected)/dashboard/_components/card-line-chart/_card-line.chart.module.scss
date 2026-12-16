@@ -17,6 +17,11 @@
 
   .sub__header {
     padding: 1.5rem 2rem 0 2rem;
+
+    strong {
+      font-family: var(--font-secondary-next);
+      font-weight: 500;
+    }
   }
 
   .line__chart__container {

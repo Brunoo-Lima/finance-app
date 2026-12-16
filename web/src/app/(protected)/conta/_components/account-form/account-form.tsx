@@ -9,8 +9,6 @@ import {
 } from '@/validations/account-form-schema';
 import * as Input from '@/components/ui/input/input';
 import { Button } from '@/components/ui/button/button';
-import { useModalState } from '@/hooks/use-modal-state';
-import { DialogSuccess } from '@/components/ui/dialog/dialog-success';
 import { useAuth } from '@/hooks/use-auth';
 import { useUpdateUser } from '@/api/user';
 import { toast } from 'sonner';
@@ -18,8 +16,14 @@ import { getErrorMessage } from '@/utils/error-get-message';
 
 export const AccountForm = () => {
   const { user } = useAuth();
-  const updateUser = useUpdateUser();
-  const { showSuccess, setShowSuccess } = useModalState<string, string>();
+
+  const updateUser = useUpdateUser({
+    onSuccess: () => {
+      toast.success('Conta atualizada com sucesso!');
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
+
   const {
     register,
     handleSubmit,
@@ -30,15 +34,9 @@ export const AccountForm = () => {
     resetOptions: { keepDirtyValues: true },
   });
 
-  const onSubmit = async (data: IAccountFormSchema) => {
-    try {
-      if (!user) return;
-
-      await updateUser.mutateAsync({ id: user.id, body: data });
-      setShowSuccess(true);
-    } catch (error) {
-      toast.error(getErrorMessage(error));
-    }
+  const onSubmit = (data: IAccountFormSchema) => {
+    if (!user) return;
+    updateUser.mutate({ id: user.id, body: data });
   };
 
   return (
@@ -74,15 +72,6 @@ export const AccountForm = () => {
           Salvar alterações
         </Button>
       </form>
-
-      {showSuccess && (
-        <DialogSuccess
-          description="Conta atualizada com sucesso!"
-          onConfirm={() => {
-            setShowSuccess(false);
-          }}
-        />
-      )}
     </>
   );
 };

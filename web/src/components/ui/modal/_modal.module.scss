@@ -34,7 +34,8 @@
 
     h2 {
       font-size: 1.5rem;
-      font-weight: 700;
+      font-weight: 600;
+      font-family: var(--font-secondary-next);
       color: var(--color-white);
 
       @media (max-width: 668px) {
