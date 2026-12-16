@@ -9,6 +9,9 @@ import {
   ICreateTransactionRequest,
   ITransaction,
   IUpdateTransactionRequest,
+  PaymentMethod,
+  TransactionCategory,
+  TransactionType,
 } from '@/@types';
 
 export const transactionKeys = {
@@ -16,9 +19,36 @@ export const transactionKeys = {
   detail: (id: string) => ['transactions', id] as const,
 };
 
-export const getTransactions = async (params?: PageParams) => {
+export interface TransactionQueryParams extends PageParams {
+  search?: string;
+  category?: TransactionCategory;
+  type?: TransactionType;
+  payment?: PaymentMethod;
+  from?: string; // yyyy-MM-dd
+  to?: string;
+}
+
+// export const getTransactions = async (params?: PageParams) => {
+//   const { data } = await api.get<PageResponse<ITransaction>>('/transactions', {
+//     params,
+//   });
+
+//   return {
+//     list: data.content,
+//     page: data.page + 1,
+//     totalPages: data.totalPages,
+//     size: data.size,
+//   };
+// };
+
+export const getTransactions = async (params?: TransactionQueryParams) => {
+  const { page, ...rest } = params ?? {};
+
   const { data } = await api.get<PageResponse<ITransaction>>('/transactions', {
-    params,
+    params: {
+      ...rest,
+      page: page != null ? page - 1 : undefined, // 1-based -> 0-based
+    },
   });
 
   return {
@@ -30,7 +60,7 @@ export const getTransactions = async (params?: PageParams) => {
 };
 
 export const useGetTransactions = (
-  params?: PageParams,
+  params?: TransactionQueryParams,
   options?: Omit<
     UseQueryOptions<Awaited<ReturnType<typeof getTransactions>>>,
     'queryKey' | 'queryFn'

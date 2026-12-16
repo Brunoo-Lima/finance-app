@@ -6,134 +6,191 @@ import {
   PaymentMethod,
   TransactionType,
 } from '@/@types/ITransaction';
-import { usePagination } from '@/hooks/use-pagination';
-import { createContext, ReactNode, useMemo, useState } from 'react';
-import { endOfMonth, startOfMonth } from 'date-fns';
+import { useDebounce } from '@/hooks/use-debounce';
 import { useDashboard } from '@/hooks/use-dashboard';
-import { useCreateTransaction } from '@/api';
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { keepPreviousData } from '@tanstack/react-query';
+import { format } from 'date-fns';
+import { useGetTransactions } from '@/api';
 
-export const TransactionsContext = createContext<
-  ITransactionsContextProps | undefined
->(undefined);
-
-interface ITransactionsContextProps {
-  page: number;
-  filters: TransactionFilters;
-  selectedTransactionId: string | null;
-  deleteDataUser: boolean;
-  allTransactions: ITransaction[];
-
-  handlePageChange: (page: number) => void;
-  handleSelectedTransactionId: (id: string) => void;
-  handleDeleteDataUser: () => void;
-
-  // updateFilter: <K extends keyof TransactionFilters>(
-  //   key: K,
-  //   value: TransactionFilters[K],
-  // ) => void;
-
-  updateFilters: (values: Partial<TransactionFilters>) => void;
-  clearFilters: () => void;
-}
-
-interface ITransactionsProvider {
-  children: ReactNode;
-}
-
-type TransactionFilters = {
+export type TransactionFilters = {
   search: string;
   category: TransactionCategory | '';
   type: TransactionType | '';
   payment: PaymentMethod | '';
 };
 
-const initialFilters: TransactionFilters = {
-  search: '',
-  category: '',
-  type: '',
-  payment: '',
+export type TransactionSort = {
+  sortBy: 'date' | 'amount' | 'title';
+  order: 'asc' | 'desc';
 };
 
-export function TransactionsProvider({ children }: ITransactionsProvider) {
-  const [transactions, setTransactions] = useState<ITransaction[]>([]);
-  const [filters, setFilters] = useState(initialFilters);
+interface ITransactionsContextProps {
+  page: number;
+  filters: TransactionFilters;
+  sort: TransactionSort;
+
+  transactions: ITransaction[];
+  totalPages: number;
+  isLoading: boolean;
+  isFetching: boolean;
+  isError: boolean;
+
+  selectedTransaction: ITransaction | null;
+  selectedTransactionId: string | null;
+  deleteDataUser: boolean;
+
+  handlePageChange: (page: number) => void;
+  updateFilters: (values: Partial<TransactionFilters>) => void;
+  clearFilters: () => void;
+  updateSort: (values: Partial<TransactionSort>) => void;
+  handleSelectedTransactionId: (id: string) => void;
+  handleSelectedTransaction: (transaction: ITransaction) => void;
+  handleDeleteDataUser: () => void;
+}
+
+export const TransactionsContext = createContext<
+  ITransactionsContextProps | undefined
+>(undefined);
+
+const PAGE_SIZE = 10;
+const SORT_FIELDS = ['date', 'amount', 'title'] as const;
+
+type ParamValue = string | number | undefined;
+
+export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   const [selectedTransactionId, setSelectedTransactionId] = useState<
     string | null
   >(null);
+  const [selectedTransaction, setSelectedTransaction] =
+    useState<ITransaction | null>(null);
+  const [deleteDataUser, setDeleteDataUser] = useState(false);
 
-  const [deleteDataUser, setDeleteDataUser] = useState<boolean>(false);
-  const itemsPerPage = 7;
   const { from, to } = useDashboard();
 
-  const transactionMutation = useCreateTransaction();
+  const page = Math.max(Number(searchParams.get('page')) || 1, 1);
+  const urlSearch = searchParams.get('search') ?? '';
 
-  const { search, category, type, payment } = filters;
+  const sortByParam = searchParams.get('sortBy');
+  const sort: TransactionSort = {
+    sortBy: SORT_FIELDS.includes(sortByParam as TransactionSort['sortBy'])
+      ? (sortByParam as TransactionSort['sortBy'])
+      : 'date',
+    order: searchParams.get('order') === 'asc' ? 'asc' : 'desc',
+  };
 
-  const filtered = useMemo(() => {
-    return transactions.filter((item) => {
-      const matchesSearch =
-        !search.trim() ||
-        item.title.toLowerCase().includes(search.toLowerCase());
+  // search local, o resto vem da URL
+  const [searchInput, setSearchInput] = useState(urlSearch);
 
-      const matchesCategory = !category || item.category === category;
-      const matchesType = !type || item.type === type;
-      const matchesPayment = !payment || item.payment === payment;
+  const filters: TransactionFilters = {
+    search: searchInput,
+    category: (searchParams.get('category') ??
+      '') as TransactionFilters['category'],
+    type: (searchParams.get('type') ?? '') as TransactionFilters['type'],
+    payment: (searchParams.get('payment') ??
+      '') as TransactionFilters['payment'],
+  };
 
-      return matchesSearch && matchesCategory && matchesType && matchesPayment;
-    });
-  }, [transactions, filters]);
+  // ---- escreve na URL ----
+  const setParams = useCallback(
+    (values: Record<string, ParamValue>) => {
+      const params = new URLSearchParams(searchParams.toString());
 
-  const { page, handlePageChange } = usePagination(filtered, itemsPerPage);
+      Object.entries(values).forEach(([key, value]) => {
+        if (value === undefined || value === '') params.delete(key);
+        else params.set(key, String(value));
+      });
 
-  // function updateFilter<K extends keyof TransactionFilters>(
-  //   key: K,
-  //   value: TransactionFilters[K],
-  // ) {
-  //   setFilters((prev) => ({
-  //     ...prev,
-  //     [key]: value,
-  //   }));
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [router, pathname, searchParams],
+  );
 
-  //   handlePageChange(1);
-  // }
+  const debouncedSearch = useDebounce(searchInput, 400);
+
+  useEffect(() => {
+    const next = debouncedSearch.trim();
+    if (next !== urlSearch) setParams({ search: next, page: undefined });
+  }, [debouncedSearch]);
+
+  // volta pra página 1 quando o período do calendário muda
+  useEffect(() => {
+    if (page !== 1) setParams({ page: undefined });
+  }, [from, to]);
+
+  const { data, isLoading, isFetching, isError } = useGetTransactions(
+    {
+      page,
+      size: PAGE_SIZE,
+      sort: `${sort.sortBy},${sort.order}`,
+      search: urlSearch || undefined,
+      category: filters.category || undefined,
+      type: filters.type || undefined,
+      payment: filters.payment || undefined,
+      from: from ? format(from, 'yyyy-MM-dd') : undefined,
+      to: to ? format(to, 'yyyy-MM-dd') : undefined,
+    },
+    { placeholderData: keepPreviousData },
+  );
+
+  const handlePageChange = (p: number) =>
+    setParams({ page: p === 1 ? undefined : p });
 
   const updateFilters = (values: Partial<TransactionFilters>) => {
-    setFilters((prev) => ({
-      ...prev,
-      ...values,
-    }));
+    const { search, ...rest } = values;
 
-    handlePageChange(1);
+    if (search !== undefined) setSearchInput(search); // vai pra URL via debounce
+
+    if (Object.keys(rest).length > 0) {
+      setParams({ ...rest, page: undefined });
+    }
   };
 
-  // async function addTransaction(transaction: Omit<ITransaction, 'id'>) {
-  //   try {
-  //     await transactionMutation.mutateAsync(transaction);
-  //   } catch (error) {
-  //     toast.error(getErrorMessage(error));
-  //   }
-  // }
-
-  const handleSelectedTransactionId = (id: string) => {
-    setSelectedTransactionId(id);
+  const clearFilters = () => {
+    setSearchInput('');
+    setParams({
+      search: undefined,
+      category: undefined,
+      type: undefined,
+      payment: undefined,
+      page: undefined,
+    });
   };
 
-  const handleDeleteDataUser = () => {
-    setDeleteDataUser(true);
-  };
+  const updateSort = (values: Partial<TransactionSort>) =>
+    setParams({ ...values, page: undefined });
 
-  const contextValue = {
+  const contextValue: ITransactionsContextProps = {
     page,
-    selectedTransactionId,
     filters,
-    updateFilters,
-    clearFilters: () => setFilters(initialFilters),
+    sort,
+    transactions: data?.list ?? [],
+    totalPages: data?.totalPages ?? 1,
+    isLoading,
+    isFetching,
+    isError,
+    selectedTransaction,
+    selectedTransactionId,
     deleteDataUser,
-    allTransactions: transactions,
     handlePageChange,
-    handleSelectedTransactionId,
-    handleDeleteDataUser,
+    updateFilters,
+    clearFilters,
+    updateSort,
+    handleSelectedTransactionId: setSelectedTransactionId,
+    handleSelectedTransaction: setSelectedTransaction,
+    handleDeleteDataUser: () => setDeleteDataUser(true),
   };
 
   return (
@@ -141,4 +198,4 @@ export function TransactionsProvider({ children }: ITransactionsProvider) {
       {children}
     </TransactionsContext.Provider>
   );
-}
+};
