@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import s from './page.module.scss';
 import Link from 'next/link';
 import { ChevronLeftIcon } from 'lucide-react';
-import { NewPasswordForm } from '@/components/layouts/(public)/new-password-form/new-password-form';
-import Image from 'next/image';
+import { NewPasswordForm } from '@/app/(public)/esqueci-senha/_components/new-password-form/new-password-form';
+import { LogoName } from '@/components/ui/logo-name/logo-name';
 
 export const metadata: Metadata = {
   title: 'Nova senha',
@@ -25,10 +25,7 @@ export default function NewPasswordPage() {
 
         <NewPasswordForm />
 
-        <div className={s.logo__name}>
-          <Image src="/logo/logo.svg" alt="logo" height={24} width={24} />
-          <span>MasterCash</span>
-        </div>
+        <LogoName />
       </div>
     </section>
   );

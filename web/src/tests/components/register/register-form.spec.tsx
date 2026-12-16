@@ -1,4 +1,4 @@
-import { RegisterForm } from '@/components/layouts/(public)/register-form/register-form';
+import { RegisterForm } from '@/app/(public)/cadastrar/_components/register-form/register-form';
 import { ProviderGlobal } from '@/components/providers/provider-global';
 import { useAuth } from '@/hooks/use-auth';
 import { render, screen, waitFor } from '@/lib/test-utils';

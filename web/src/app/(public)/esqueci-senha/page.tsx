@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import s from './page.module.scss';
 import Link from 'next/link';
 import { ChevronLeftIcon } from 'lucide-react';
-import { ForgotPasswordForm } from '@/components/layouts/(public)/forgot-password-form/forgot-password-form';
-import Image from 'next/image';
+import { ForgotPasswordForm } from '@/app/(public)/esqueci-senha/_components/forgot-password-form/forgot-password-form';
+import { LogoName } from '@/components/ui/logo-name/logo-name';
 
 export const metadata: Metadata = {
   title: 'Esqueci minha senha',
@@ -28,10 +28,7 @@ export default function ForgotPasswordPage() {
 
         <ForgotPasswordForm />
 
-        <div className={s.logo__name}>
-          <Image src="/logo/logo.svg" alt="logo" height={24} width={24} />
-          <span>MasterCash</span>
-        </div>
+        <LogoName />
       </div>
     </section>
   );

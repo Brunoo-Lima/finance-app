@@ -1,8 +1,8 @@
 import { ShieldIcon, UserIcon } from 'lucide-react';
 import s from './_account.module.scss';
-import { AccountForm } from './account-form/account-form';
-import { PasswordForm } from './password-form/password-form';
 import { ClearData } from './clear-data/clear-data';
+import { PasswordFormView } from './password-form/password-form-view';
+import { AccountFormView } from './account-form/account-form-view';
 
 export const Account = () => {
   return (
@@ -13,7 +13,7 @@ export const Account = () => {
           <strong>Informações do perfil</strong>
         </div>
 
-        <AccountForm />
+        <AccountFormView />
       </div>
 
       <div className={s.card__container}>
@@ -22,7 +22,7 @@ export const Account = () => {
           <strong>Segurança</strong>
         </div>
 
-        <PasswordForm />
+        <PasswordFormView />
       </div>
 
       <div className={s.card__container}>
