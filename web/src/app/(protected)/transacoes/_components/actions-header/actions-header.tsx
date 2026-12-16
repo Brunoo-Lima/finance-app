@@ -5,11 +5,11 @@ import { AddButtonExport } from './add-button-export';
 import { AddButtonTransaction } from './add-button-transaction';
 
 export const ActionsHeader = () => {
-  const { allTransactions } = useTransactions();
+  const { transactions } = useTransactions();
 
   return (
     <>
-      <AddButtonExport data={allTransactions} />
+      <AddButtonExport data={transactions} />
       <AddButtonTransaction />
     </>
   );

@@ -53,7 +53,7 @@ export const Sidebar = () => {
           loading="lazy"
         />
         <strong className={s.logo}>MasterCash</strong>
-        <small>v3.0</small>
+        <small>v4.0</small>
       </div>
 
       <nav className={s.sidebar__items}>
