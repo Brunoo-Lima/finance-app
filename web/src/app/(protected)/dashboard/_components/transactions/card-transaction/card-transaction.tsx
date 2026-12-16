@@ -11,10 +11,10 @@ interface ICardTransactionProps {
 export const CardTransaction = ({ transaction }: ICardTransactionProps) => {
   const getAmountPrefix = (transaction: ITransaction) => {
     switch (transaction.type) {
-      case TransactionType.DEPOSIT:
+      case TransactionType.DEPOSITO:
         return '+';
-      case TransactionType.EXPENSE:
-      case TransactionType.INVESTMENT:
+      case TransactionType.DESPESA:
+      case TransactionType.INVESTIMENTO:
         return '-';
       default:
         return '';
@@ -39,9 +39,9 @@ export const CardTransaction = ({ transaction }: ICardTransactionProps) => {
 
       <p
         className={
-          transaction.type === TransactionType.DEPOSIT
+          transaction.type === TransactionType.DEPOSITO
             ? s.entry
-            : transaction.type === TransactionType.EXPENSE
+            : transaction.type === TransactionType.DESPESA
               ? s.expense
               : s.investment
         }

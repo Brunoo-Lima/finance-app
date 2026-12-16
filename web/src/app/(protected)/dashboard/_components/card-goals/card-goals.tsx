@@ -1,11 +1,9 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import s from './_card-goals.module.scss';
-import { useGoals } from '@/hooks/use-goals';
-import { useLoading } from '@/hooks/use-loading';
 import { Skeleton } from '@/components/ui/loading/skeleton-pulse/skeleton-pulse';
 import { BarProgress } from '@/components/ui/bar-progress/bar-progress';
+import { IGoal } from '@/@types';
 
 // const BarProgress = dynamic(
 //   () =>
@@ -15,11 +13,13 @@ import { BarProgress } from '@/components/ui/bar-progress/bar-progress';
 //   { ssr: false },
 // );
 
-export const CardGoals = () => {
-  const { allGoals } = useGoals();
-  const loading = useLoading(true, 1000);
+interface ICardGoalsProps {
+  allGoals?: IGoal[];
+  isLoading: boolean;
+}
 
-  const isEmpty = allGoals.length === 0;
+export const CardGoals = ({ allGoals, isLoading }: ICardGoalsProps) => {
+  const isEmpty = allGoals?.length === 0;
 
   return (
     <div className={s.card__container}>
@@ -28,12 +28,13 @@ export const CardGoals = () => {
       </div>
 
       <div className={s.bars__progress}>
-        {loading ? (
+        {isLoading ? (
           <div className={s.bars__loading}>
             <Skeleton type="title" width={'100%'} />
             <Skeleton type="title" width={'100%'} />
           </div>
         ) : (
+          allGoals &&
           allGoals.map((goal) => {
             const percentage =
               Math.round((goal.amountSaved / goal.targetValue) * 100) || 0;
@@ -48,7 +49,7 @@ export const CardGoals = () => {
           })
         )}
 
-        {isEmpty && !loading && (
+        {isEmpty && !isLoading && (
           <span className={s.transactions__empty}>Nenhuma meta encontrada</span>
         )}
       </div>

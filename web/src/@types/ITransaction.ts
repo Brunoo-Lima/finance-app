@@ -2,7 +2,6 @@ export enum TransactionType {
   DEPOSITO = 'DEPOSITO',
   DESPESA = 'DESPESA',
   INVESTIMENTO = 'INVESTIMENTO',
-  TRANSFERENCIA = 'TRANSFERENCIA',
 }
 
 export enum TransactionCategory {

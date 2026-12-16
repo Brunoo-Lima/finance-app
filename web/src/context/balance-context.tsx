@@ -2,17 +2,18 @@
 
 import { createContext, ReactNode, useMemo } from 'react';
 import { useGetBalance, useGetTransactions } from '@/api';
+import { IBalance } from '@/@types';
 
 interface IBalanceContextProps {
-  balance: number;
+  balance: IBalance | undefined;
   isLoading: boolean;
-  investmentBalance: number;
-  expenseBalance: number;
-  revenueBalance: number;
-  totalsByCategory: Record<string, { total: number; types: Set<string> }>;
+  investmentBalance: number | undefined;
+  expenseBalance: number | undefined;
+  revenueBalance: number | undefined;
+  totalsByCategory:
+    | Record<string, { total: number; types: Set<string> }>
+    | undefined;
   grandTotal: number;
-  // allTransactions: ITransaction[];
-
   handleAddBalance: (value: number) => void;
 }
 
@@ -29,7 +30,6 @@ export function BalanceProvider({ children }: IBalanceProvider) {
   const { data: transactions } = useGetTransactions();
 
   const investmentBalance = 0;
-
   const revenueBalance = balance?.income;
   const expenseBalance = balance?.expense;
 
@@ -51,18 +51,6 @@ export function BalanceProvider({ children }: IBalanceProvider) {
 
   const grandTotal = balance?.balance || 0;
 
-  // function updateFilter<K extends keyof TransactionFilters>(
-  //   key: K,
-  //   value: TransactionFilters[K],
-  // ) {
-  //   setFilters((prev) => ({
-  //     ...prev,
-  //     [key]: value,
-  //   }));
-
-  //   handlePageChange(1);
-  // }
-
   const handleAddBalance = (value: number) => {
     // setBalance((prev) => {
     //   const newBalance = prev + value;
@@ -72,7 +60,6 @@ export function BalanceProvider({ children }: IBalanceProvider) {
 
   const contextValue = {
     balance,
-    allTransactions: transactions,
     isLoading,
     investmentBalance,
     expenseBalance,
