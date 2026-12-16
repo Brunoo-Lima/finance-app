@@ -1,21 +1,21 @@
 'use client';
 
 import { BarProgress } from '@/components/ui/bar-progress/bar-progress';
-import { TargetIcon } from '@phosphor-icons/react/dist/ssr';
+import { MoneyIcon, TargetIcon } from '@phosphor-icons/react/dist/ssr';
 import s from './_card-goals.module.scss';
-import { IGoal } from '@/@types/IGoal';
+import { GoalCategory, IGoal } from '@/@types/IGoal';
 import { formatCurrencyBR } from '@/utils/format-currency';
 import {
   CalendarIcon,
   CircleCheckBigIcon,
   SquarePenIcon,
   Trash2Icon,
+  TriangleAlertIcon,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useGoals } from '@/hooks/use-goals';
-import { getCategoryLabel } from '@/app/(protected)/transacoes/_constants';
 import { format } from 'date-fns';
-import { statusBg, statusLabels } from '../../_constants';
+import { getGoalCategoryLabel, statusBg, statusLabels } from '../../_constants';
 import { getRemainingPeriod } from '@/utils/remaining-period';
 
 interface ICardGoalsProps {
@@ -25,6 +25,7 @@ interface ICardGoalsProps {
   onDelete: (id: string) => void;
   onComplete: (id: string) => void;
   onChangeStatus: (goal: IGoal) => void;
+  onAddContribution: (id: string) => void;
 }
 export const CardGoals = ({
   goal,
@@ -33,6 +34,7 @@ export const CardGoals = ({
   onDelete,
   onComplete,
   onChangeStatus,
+  onAddContribution,
 }: ICardGoalsProps) => {
   const [isSeeMoreInfoDetails, setIsSeeMoreInfoDetails] =
     useState<boolean>(false);
@@ -55,7 +57,9 @@ export const CardGoals = ({
           <div className={s.column1__bottom}>
             <div className={s.category__container}>
               <TargetIcon size={16} />
-              <small>{getCategoryLabel(goal.category as never)}</small>
+              <small>
+                {getGoalCategoryLabel(goal.category as GoalCategory)}
+              </small>
             </div>
             <div className={s.date__container}>
               <CalendarIcon size={16} color="#d5d5d5" />
@@ -110,13 +114,13 @@ export const CardGoals = ({
           <div className={s.row}>
             <small>Tempo restante</small>
             <span className={s.remaining__period}>
-              {getRemainingPeriod(goal.dateFinal) ?? 0} meses
+              {getRemainingPeriod(goal.dateFinal) ?? 0}
             </span>
           </div>
         </div>
       )}
 
-      {!isSeeMoreInfo && (
+      {!isSeeMoreInfo ? (
         <button
           type="button"
           className={s.button__see__more}
@@ -124,15 +128,28 @@ export const CardGoals = ({
         >
           Ver mais
         </button>
+      ) : (
+        <button
+          type="button"
+          className={s.button__see__more}
+          onClick={() => handleExpandedInfo(goal.id)}
+        >
+          Ver menos
+        </button>
       )}
 
-      {/* <div className={s.card__attention}>
-        <TriangleAlertIcon size={20} color="#ff8d28" />
-        <span>
-          Considere aumentar sua contribuição mensal para atingir a meta no
-          prazo.
-        </span>
-      </div> */}
+      {goal.amountSaved < goal.targetValue &&
+        goal.amountSaved >= goal.targetValue / 2 &&
+        new Date(goal.dateFinal) > new Date() &&
+        goal.status !== 'COMPLETED' && (
+          <div className={s.card__attention}>
+            <TriangleAlertIcon size={20} color="#ff8d28" />
+            <span>
+              Considere aumentar sua contribuição mensal para atingir a meta no
+              prazo.
+            </span>
+          </div>
+        )}
 
       {goal.status !== 'COMPLETED' ? (
         <div className={s.card__buttons}>
@@ -145,6 +162,13 @@ export const CardGoals = ({
           </button>
           <button type="button" onClick={() => onEdit(goal)}>
             <SquarePenIcon size={16} color="#a7a7a7" />
+          </button>
+          <button
+            type="button"
+            className={s.button__contribution}
+            onClick={() => onAddContribution(goal.id)}
+          >
+            <MoneyIcon size={16} color="#ffffff" />
           </button>
           <button
             type="button"

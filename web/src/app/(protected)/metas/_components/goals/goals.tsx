@@ -1,14 +1,14 @@
 'use client';
 
 import s from './_goals.module.scss';
-import { BarProgress } from '@/components/ui/bar-progress/bar-progress';
 import { CardGoals } from './card-goals/card-goals';
 import { useModalState } from '@/hooks/use-modal-state';
 import { useGoals } from '@/hooks/use-goals';
-import { formatCurrencyBR } from '@/utils/format-currency';
-import { IGoal } from '@/@types/IGoal';
+import { GoalStatus, IGoal } from '@/@types/IGoal';
 import dynamic from 'next/dynamic';
-import { memo, useMemo } from 'react';
+import { StatsCards } from './stats-cards/stats-cards';
+import { useDeleteGoal, useGetGoals, useUpdateGoalStatus } from '@/api';
+import { usePagination } from '@/hooks/use-pagination';
 
 const FormUpdateGoal = dynamic(
   () => import('../form/form-update-goal').then((mod) => mod.FormUpdateGoal),
@@ -23,6 +23,14 @@ const FormUpdateGoalStatus = dynamic(
   { loading: () => null },
 );
 
+const FormAddContribution = dynamic(
+  () =>
+    import('../form/form-add-contribution').then(
+      (mod) => mod.FormAddContribution,
+    ),
+  { loading: () => null },
+);
+
 const DialogDelete = dynamic(
   () => import('./dialogs/dialog-delete').then((mod) => mod.DialogDelete),
   { loading: () => null },
@@ -33,60 +41,62 @@ const DialogComplete = dynamic(
   { loading: () => null },
 );
 
-const MemoizedBarProgress = memo(BarProgress);
-
-export type IModalType = 'update' | 'delete' | 'complete' | 'status';
-export type IActionType = 'update' | 'delete' | 'complete' | 'status';
+export type IModalType =
+  | 'update'
+  | 'delete'
+  | 'complete'
+  | 'status'
+  | 'contribution';
 
 export const Goals = () => {
-  const {
-    selectedGoal,
-    setSelectedGoal,
-    setSelectedGoalId,
-    allGoals,
-    totalAchieved,
-    totalOverall,
-    selectedGoalId,
-    completeGoal,
-  } = useGoals();
+  const { selectedGoal, setSelectedGoal, setSelectedGoalId, selectedGoalId } =
+    useGoals();
+  const { handlePageChange, page } = usePagination();
+
+  const statusMutation = useUpdateGoalStatus();
+  const deleteMutation = useDeleteGoal();
+  const { data } = useGetGoals({ size: 7, page });
+  const allGoals = data?.list ?? [];
+
   const { activeModal, setActiveModal, handleOpenActiveSheet } = useModalState<
     IModalType,
-    IActionType
+    string
   >();
-
-  const overallPercentage = useMemo(
-    () => Math.round((totalAchieved / totalOverall) * 100) || 0,
-    [totalAchieved, totalOverall],
-  );
 
   const handleEditGoal = (goal: IGoal) => {
     setSelectedGoal(goal);
-    handleOpenActiveSheet('update', 'update');
+    handleOpenActiveSheet('update');
   };
 
   const handleChangeStatus = (goal: IGoal) => {
     setSelectedGoal(goal);
-    handleOpenActiveSheet('status', 'status');
+    handleOpenActiveSheet('status');
   };
 
-  const handleSave = () => {
-    setActiveModal(null);
+  const handleAddContribution = (id: string) => {
+    setSelectedGoalId(id);
+    handleOpenActiveSheet('contribution');
   };
 
   const handleOpenConfirmDialogDelete = (id: string) => {
     setSelectedGoalId(id);
-    handleOpenActiveSheet('delete', 'delete');
+    handleOpenActiveSheet('delete');
   };
 
   const handleOpenConfirmDialogComplete = (id: string) => {
     setSelectedGoalId(id);
-    handleOpenActiveSheet('complete', 'complete');
+    handleOpenActiveSheet('complete');
   };
 
+  const deleteGoal = (id: string) => deleteMutation.mutateAsync(id);
+
   const handleDelete = () => {
-    // if (selectedGoalId) deleteGoal(selectedGoalId);
+    if (selectedGoalId) deleteGoal(selectedGoalId);
     setActiveModal(null);
   };
+
+  const completeGoal = (id: string) =>
+    statusMutation.mutateAsync({ id, body: { status: GoalStatus.COMPLETED } });
 
   const handleComplete = () => {
     if (selectedGoalId) {
@@ -96,44 +106,46 @@ export const Goals = () => {
     setActiveModal(null);
   };
 
-  const isEmptyListGoals = allGoals.length === 0;
+  const isEmpty = allGoals.length === 0;
 
   return (
     <>
+      <StatsCards allGoals={allGoals} />
+
       <div className={s.goals__container}>
-        <div className={s.card__custom__container}>
-          <strong>Progresso Geral</strong>
-
-          <MemoizedBarProgress
-            title={`${formatCurrencyBR(totalAchieved)} de ${formatCurrencyBR(
-              totalOverall,
-            )}`}
-            percentage={overallPercentage}
-            backgroundProgress="#60c830"
-          />
-        </div>
-
         <div className={s.goals__list}>
           <h2>Metas</h2>
 
-          {allGoals.map((goal) => {
-            const percentage =
-              Math.round((goal.amountSaved / goal.targetValue) * 100) || 0;
+          <>
+            {allGoals.map((goal) => {
+              const percentage =
+                Math.round((goal.amountSaved / goal.targetValue) * 100) || 0;
 
-            return (
-              <CardGoals
-                key={goal.id}
-                goal={goal}
-                percentage={percentage}
-                onEdit={handleEditGoal}
-                onDelete={handleOpenConfirmDialogDelete}
-                onComplete={handleOpenConfirmDialogComplete}
-                onChangeStatus={handleChangeStatus}
+              return (
+                <CardGoals
+                  key={goal.id}
+                  goal={goal}
+                  percentage={percentage}
+                  onEdit={handleEditGoal}
+                  onDelete={handleOpenConfirmDialogDelete}
+                  onComplete={handleOpenConfirmDialogComplete}
+                  onChangeStatus={handleChangeStatus}
+                  onAddContribution={handleAddContribution}
+                />
+              );
+            })}
+
+            {/* {!isEmptyListGoals && (
+              <Pagination
+                currentPage={page + 1}
+                totalPages={data?.totalPages}
+                onPageChange={handlePageChange}
+                marginLeft="auto"
               />
-            );
-          })}
+            )} */}
+          </>
 
-          {isEmptyListGoals && (
+          {isEmpty && (
             <p style={{ color: '#d5d5d5' }}>
               Você ainda não possui metas cadastradas.
             </p>
@@ -145,7 +157,6 @@ export const Goals = () => {
         <FormUpdateGoal
           selected={selectedGoal}
           onClose={() => setActiveModal(null)}
-          onSave={handleSave}
         />
       )}
 
@@ -153,7 +164,13 @@ export const Goals = () => {
         <FormUpdateGoalStatus
           selected={selectedGoal}
           onClose={() => setActiveModal(null)}
-          onSave={handleSave}
+        />
+      )}
+
+      {activeModal === 'contribution' && (
+        <FormAddContribution
+          selectedId={selectedGoalId}
+          onClose={() => setActiveModal(null)}
         />
       )}
 

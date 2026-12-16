@@ -57,7 +57,7 @@
           font-size: 0.75rem;
           background-color: currentColor;
           border: none;
-          padding: 0.125rem 0.1875rem;
+          padding: 0.125rem 0.25rem;
           border-radius: 0.1875rem;
         }
       }
@@ -176,7 +176,7 @@
   }
 
   .button__see__more {
-    display: none;
+    display: block;
 
     background-color: transparent;
     border: none;
@@ -184,7 +184,7 @@
     width: max-content;
 
     color: var(--primary-color);
-    text-decoration: underline;
+    text-decoration: none;
 
     @media (max-width: 568px) {
       display: block;
@@ -261,6 +261,10 @@
 
     .button__finish {
       background-color: var(--success);
+    }
+
+    .button__contribution {
+      background-color: var(--success-hover);
     }
   }
 

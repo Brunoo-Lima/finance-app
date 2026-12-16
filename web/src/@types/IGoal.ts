@@ -32,6 +32,7 @@ export interface IGoal {
   monthlyContribution: number;
   status: GoalStatus;
   dateFinal: string;
+  createdAt: string;
 }
 
 export interface ICreateGoalRequest {
