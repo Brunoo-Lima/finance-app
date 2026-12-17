@@ -1,5 +1,6 @@
 package com.dev.mastercash.entity;
 
+import com.dev.mastercash.enums.UserRole;
 import jakarta.persistence.*;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;

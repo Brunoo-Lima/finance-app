@@ -2,13 +2,18 @@ package com.dev.mastercash.service;
 
 import com.dev.mastercash.dto.goal.*;
 import com.dev.mastercash.entity.*;
+import com.dev.mastercash.enums.GoalHealth;
 import com.dev.mastercash.exception.goal.GoalNotFoundException;
 import com.dev.mastercash.repository.GoalRepository;
+import com.dev.mastercash.utils.GoalHealthCalculator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.Instant;
 
 @Service
 public class GoalService {
@@ -16,23 +21,29 @@ public class GoalService {
     @Autowired
     private GoalRepository repository;
 
+    @Autowired
+    private GoalHealthCalculator calculator;
+
+    @Autowired
+    private Clock clock;
+
     @Transactional(readOnly = true)
     public Page<GoalResponseDTO> findAllPaged(String userId, Pageable pageable){
         return repository.findByUserId(userId, pageable)
-                .map(GoalResponseDTO::from);
+                .map(this::toResponse);
     }
 
     @Transactional(readOnly = true)
     public GoalResponseDTO findById(String id, User user){
         Goal goal = getGoalFounded(id, user);
-        return GoalResponseDTO.from(goal);
+        return toResponse(goal);
     }
 
     // NÃO anotar com @Transactional: a violação de unicidade precisa
     // terminar a transação do saveAndFlush para o catch poder reconsultar.
     public GoalResponseDTO create(GoalCreateDTO dto, User user, String idempotencyKey) {
         return repository.findByUserIdAndEventKey(user.getId(), idempotencyKey)
-                .map(GoalResponseDTO::from)
+                .map(this::toResponse)
                 .orElseGet(() -> insert(dto, user, idempotencyKey));
     }
 
@@ -46,11 +57,11 @@ public class GoalService {
 
             entity = repository.saveAndFlush(entity); // flush força a violação aqui
 
-            return GoalResponseDTO.from(entity);
+            return toResponse(entity);
         } catch (DataIntegrityViolationException e) {
             // Requisição concorrente com a mesma chave ganhou a corrida
             return repository.findByUserIdAndEventKey(user.getId(), key)
-                    .map(GoalResponseDTO::from)
+                    .map(this::toResponse)
                     .orElseThrow(() -> e);
         }
     }
@@ -65,7 +76,7 @@ public class GoalService {
 
         patchDtoToEntity(dto, goal);
 
-        return GoalResponseDTO.from(goal);
+        return toResponse(goal);
     }
 
     @Transactional
@@ -84,7 +95,7 @@ public class GoalService {
         Goal goal = getGoalFounded(id, user);
 
         goal.changeStatus(dto.status());
-        return GoalResponseDTO.from(goal);
+        return toResponse(goal);
     }
 
     @Transactional
@@ -95,7 +106,12 @@ public class GoalService {
     ) {
         Goal goal = getGoalFounded(id, user);
         goal.addContribution(dto.amount());
-        return GoalResponseDTO.from(goal);
+        return toResponse(goal);
+    }
+
+    public GoalResponseDTO toResponse(Goal goal) {
+        GoalHealth health = calculator.calculate(goal, Instant.now(clock));
+        return GoalResponseDTO.from(goal, health);
     }
 
     private Goal getGoalFounded(String id, User user) {
