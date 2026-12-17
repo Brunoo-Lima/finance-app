@@ -2,16 +2,21 @@ package com.dev.mastercash.controller;
 
 import com.dev.mastercash.dto.transaction.*;
 import com.dev.mastercash.entity.User;
+import com.dev.mastercash.enums.PaymentMethod;
+import com.dev.mastercash.enums.TransactionCategory;
+import com.dev.mastercash.enums.TransactionType;
 import com.dev.mastercash.service.TransactionService;
 import com.dev.mastercash.utils.PageResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping(value = "/api/v1/transactions")
@@ -23,9 +28,15 @@ public class TransactionController {
     @GetMapping
     public ResponseEntity<PageResponse<TransactionResponseDTO>> findAll(
             @AuthenticationPrincipal User user,
-            Pageable pageable){
-        Page<TransactionResponseDTO> list = service.findAllPaged(user.getId(), pageable);
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) TransactionCategory category,
+            @RequestParam(required = false) TransactionType type,
+            @RequestParam(required = false) PaymentMethod payment,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            Pageable pageable) {
 
+        Page<TransactionResponseDTO> list = service.findAllPaged(user.getId(), search, category, type, payment, from, to, pageable);
         return ResponseEntity.ok(new PageResponse<>(list));
     }
 

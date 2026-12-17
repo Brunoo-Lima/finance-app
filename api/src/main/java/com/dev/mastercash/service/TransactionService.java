@@ -2,13 +2,20 @@ package com.dev.mastercash.service;
 
 import com.dev.mastercash.dto.transaction.*;
 import com.dev.mastercash.entity.*;
+import com.dev.mastercash.enums.PaymentMethod;
+import com.dev.mastercash.enums.TransactionCategory;
+import com.dev.mastercash.enums.TransactionType;
 import com.dev.mastercash.exception.transaction.TransactionNotFoundException;
 import com.dev.mastercash.repository.TransactionRepository;
+import com.dev.mastercash.repository.TransactionSpecs;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.*;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
 
 @Service
 public class TransactionService {
@@ -17,9 +24,24 @@ public class TransactionService {
     private TransactionRepository repository;
 
     @Transactional(readOnly = true)
-    public Page<TransactionResponseDTO> findAllPaged(String userId, Pageable pageable){
-        return repository.findByUserId(userId, pageable)
-                .map(TransactionResponseDTO::from);
+    public Page<TransactionResponseDTO> findAllPaged( String userId,
+                                                      String search,
+                                                      TransactionCategory category,
+                                                      TransactionType type,
+                                                      PaymentMethod payment,
+                                                      LocalDate from,
+                                                      LocalDate to,
+                                                      Pageable pageable){
+        Specification<Transaction> spec = Specification
+                .where(TransactionSpecs.byUser(userId))
+                .and(TransactionSpecs.titleContains(search))
+                .and(TransactionSpecs.categoryEq(category))
+                .and(TransactionSpecs.typeEq(type))
+                .and(TransactionSpecs.paymentEq(payment))
+                .and(TransactionSpecs.dateFrom(from))
+                .and(TransactionSpecs.dateTo(to));
+
+        return repository.findAll(spec, pageable).map(TransactionResponseDTO::from);
     }
 
     @Transactional(readOnly = true)
