@@ -195,12 +195,6 @@ public class Goal {
                 cancel();
             }
             case IN_PROGRESS -> reopen();
-            case PENDING -> {
-                if (this.status == GoalStatus.COMPLETED) {
-                    throw new GoalStatusErrorException("A completed goal cannot be set back to pending");
-                }
-                markPending();
-            }
         }
     }
 
@@ -216,11 +210,6 @@ public class Goal {
 
     private void cancel() {
         this.status = GoalStatus.CANCELLED;
-        this.completedAt = null;
-    }
-
-    private void markPending() {
-        this.status = GoalStatus.PENDING;
         this.completedAt = null;
     }
 

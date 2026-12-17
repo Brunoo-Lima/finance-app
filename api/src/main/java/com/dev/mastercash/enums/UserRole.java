@@ -1,4 +1,4 @@
-package com.dev.mastercash.entity;
+package com.dev.mastercash.enums;
 
 public enum UserRole {
     ADMIN("admin"),

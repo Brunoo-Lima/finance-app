@@ -4,5 +4,4 @@ public enum GoalStatus {
     COMPLETED,
     CANCELLED,
     IN_PROGRESS,
-    PENDING,
 }
