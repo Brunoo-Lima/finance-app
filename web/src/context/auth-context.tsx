@@ -102,7 +102,7 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
       setError(message);
       throw error;
     }
-  }, [deleteMutation]);
+  }, [deleteMutation, user, router]);
 
   const contextValue = useMemo<IAuthContextData>(
     () => ({

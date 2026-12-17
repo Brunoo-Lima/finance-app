@@ -4,7 +4,9 @@ const PUBLIC = ['/', '/recuperar-senha'];
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
   const hasSession = req.cookies.has('access_token');
+
   const isPublic = PUBLIC.some(
     (r) => pathname === r || pathname.startsWith(`${r}/`),
   );
@@ -12,6 +14,7 @@ export function middleware(req: NextRequest) {
   if (!hasSession && !isPublic) {
     return NextResponse.redirect(new URL('/', req.url));
   }
+
   return NextResponse.next();
 }
 
