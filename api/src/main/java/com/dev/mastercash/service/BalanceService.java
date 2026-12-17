@@ -19,21 +19,25 @@ public class BalanceService {
     @Transactional(readOnly = true)
     public BalanceDTO getBalance(User user){
 
-        BigDecimal income = repository.sumByUserIdAndType(
-                user.getId(),
-                TransactionType.DEPOSITO
-        );
+        BigDecimal income = sum(user, TransactionType.DEPOSITO);
+        BigDecimal expense = sum(user, TransactionType.DESPESA);
+        BigDecimal contributions = sum(user, TransactionType.INVESTIMENTO);
+        BigDecimal redemptions = sum(user, TransactionType.RESGATE);
 
-        BigDecimal expense = repository.sumByUserIdAndType(
-                user.getId(),
-                TransactionType.DESPESA
-        );
+        BigDecimal invested = contributions.subtract(redemptions);
 
-        income = income != null ? income : BigDecimal.ZERO;
-        expense = expense != null ? expense : BigDecimal.ZERO;
+        // saldo disponível: o que entrou - o que gastou - o que foi pra investimento + o que voltou
+        BigDecimal balance = income
+                .subtract(expense)
+                .subtract(contributions)
+                .add(redemptions);
 
-        BigDecimal balance = income.subtract(expense);
+        return new BalanceDTO(income, expense, invested, balance);
+    }
 
-        return new BalanceDTO(income, expense, balance);
+    private BigDecimal sum(User user, TransactionType type) {
+
+        BigDecimal value = repository.sumByUserIdAndType(user.getId(), type);
+        return value != null ? value : BigDecimal.ZERO;
     }
 }

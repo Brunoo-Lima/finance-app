@@ -4,4 +4,5 @@ public enum TransactionType {
     DEPOSITO,
     DESPESA,
     INVESTIMENTO,
+    RESGATE
 }
