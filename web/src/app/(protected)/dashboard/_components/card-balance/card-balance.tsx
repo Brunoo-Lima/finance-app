@@ -5,7 +5,7 @@ import s from './_card-balance.module.scss';
 import { useEffect, useState } from 'react';
 import { ModalBalance } from '../modal-balance/modal-balance';
 import { useModalState } from '@/hooks/use-modal-state';
-import { DialogConfirm } from '@/components/ui/dialog/dialog-confirm';
+import { DialogConfirm } from '@/components/shared/dialog/dialog-confirm';
 import { formatCurrencyBR } from '@/utils/format-currency';
 import { useBalance } from '@/hooks/use-balance';
 

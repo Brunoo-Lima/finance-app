@@ -9,7 +9,7 @@ import {
   TrendingUpIcon,
 } from 'lucide-react';
 import { memo, useMemo } from 'react';
-import { BarProgress } from '@/components/ui/bar-progress/bar-progress';
+import { BarProgress } from '@/components/shared/bar-progress/bar-progress';
 import { formatCurrencyBR } from '@/utils/format-currency';
 import { IGoal } from '@/@types';
 

@@ -2,7 +2,7 @@
 
 import s from './_card-goals.module.scss';
 import { Skeleton } from '@/components/ui/loading/skeleton-pulse/skeleton-pulse';
-import { BarProgress } from '@/components/ui/bar-progress/bar-progress';
+import { BarProgress } from '@/components/shared/bar-progress/bar-progress';
 import { IGoal } from '@/@types';
 
 // const BarProgress = dynamic(

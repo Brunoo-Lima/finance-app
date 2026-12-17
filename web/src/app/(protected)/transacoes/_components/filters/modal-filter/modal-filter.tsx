@@ -3,7 +3,7 @@ import s from './_modal-filter.module.scss';
 import { Dropdown } from '@/components/ui/dropdown/dropdown';
 import { XIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button/button';
-import { Modal } from '@/components/ui/modal';
+import { Modal } from '@/components/shared/modal';
 import { transactionCategoryList } from '@/utils/transaction-category-list';
 import { paymentList } from '@/utils/payment-list';
 

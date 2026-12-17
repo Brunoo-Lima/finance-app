@@ -1,6 +1,6 @@
 'use client';
 
-import { BarProgress } from '@/components/ui/bar-progress/bar-progress';
+import { BarProgress } from '@/components/shared/bar-progress/bar-progress';
 import s from './_card-category.module.scss';
 import { getCategoryLabel } from '@/app/(protected)/transacoes/_constants';
 import { Skeleton } from '@/components/ui/loading/skeleton-pulse/skeleton-pulse';

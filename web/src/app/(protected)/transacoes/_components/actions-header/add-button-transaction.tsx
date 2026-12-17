@@ -4,7 +4,7 @@ import { ArrowUpDownIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button/button';
 import { useModalState } from '@/hooks/use-modal-state';
-import { DialogSuccess } from '@/components/ui/dialog/dialog-success';
+import { DialogSuccess } from '@/components/shared/dialog/dialog-success';
 import dynamic from 'next/dynamic';
 
 const FormCreateTransaction = dynamic(

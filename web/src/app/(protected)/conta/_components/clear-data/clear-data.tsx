@@ -3,9 +3,9 @@
 import { Button } from '@/components/ui/button/button';
 import s from './_clear-data.module.scss';
 import { useModalState } from '@/hooks/use-modal-state';
-import { DialogSuccess } from '@/components/ui/dialog/dialog-success';
+import { DialogSuccess } from '@/components/shared/dialog/dialog-success';
 import { useRouter } from 'next/navigation';
-import { DialogConfirm } from '@/components/ui/dialog/dialog-confirm';
+import { DialogConfirm } from '@/components/shared/dialog/dialog-confirm';
 import { useTransactions } from '@/hooks/use-transactions';
 import { useAuth } from '@/hooks/use-auth';
 

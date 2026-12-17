@@ -6,8 +6,8 @@ import s from './_new-password.module.scss';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button/button';
 import { useModalState } from '@/hooks/use-modal-state';
-import { DialogSuccess } from '@/components/ui/dialog/dialog-success';
-import { DialogConfirm } from '@/components/ui/dialog/dialog-confirm';
+import { DialogSuccess } from '@/components/shared/dialog/dialog-success';
+import { DialogConfirm } from '@/components/shared/dialog/dialog-confirm';
 import { useRouter } from 'next/navigation';
 import { InputPassword } from '@/components/ui/input/input-password/input-password';
 import {

@@ -9,7 +9,7 @@ import {
   PageTitle,
 } from '@/components/ui/page-container/page-container';
 import { AddButtonTransaction } from '../transacoes/_components/actions-header/add-button-transaction';
-import { Username } from '@/components/ui/username/username';
+import { Username } from '@/components/shared/username/username';
 import { ButtonCalendar } from './_components/button-calendar/button-calendar';
 
 import s from './page.module.scss';

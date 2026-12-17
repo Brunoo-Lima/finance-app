@@ -3,7 +3,7 @@ import s from './page.module.scss';
 import Link from 'next/link';
 import { ChevronLeftIcon } from 'lucide-react';
 import { RegisterView } from './_components/register-view';
-import { LogoName } from '@/components/ui/logo-name/logo-name';
+import { LogoName } from '@/components/shared/logo-name/logo-name';
 
 export const metadata: Metadata = {
   title: 'Criar conta',

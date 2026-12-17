@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button/button';
-import { Modal } from '@/components/ui/modal';
-import { ModalBackground } from '@/components/ui/modal-background';
+import { Modal } from '@/components/shared/modal';
+import { ModalBackground } from '@/components/shared/modal-background';
 import s from './_modal-balance.module.scss';
 import * as Input from '@/components/ui/input/input';
 import { formatCurrencyInput, parseCurrency } from '@/utils/format-currency';

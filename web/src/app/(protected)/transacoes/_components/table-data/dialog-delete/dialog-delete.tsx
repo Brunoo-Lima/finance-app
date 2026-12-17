@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button/button';
 import s from './_dialog-delete.module.scss';
-import { ModalBackground } from '@/components/ui/modal-background';
+import { ModalBackground } from '@/components/shared/modal-background';
 
 interface IDialogDeleteProps {
   onConfirm: () => void;

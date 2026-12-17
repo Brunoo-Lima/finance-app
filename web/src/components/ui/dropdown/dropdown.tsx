@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { RefObject, useRef, useState } from "react";
+import { RefObject, useRef, useState } from 'react';
 
-import s from "./_dropdown.module.scss";
-import { useOutside } from "@/hooks/use-outside";
-import { ChevronDownIcon } from "lucide-react";
+import s from './_dropdown.module.scss';
+import { useOutside } from '@/hooks/use-outside';
+import { ChevronDownIcon } from 'lucide-react';
 
 interface DropdownOption {
   value: string;
@@ -24,11 +24,11 @@ interface IDropdownProps {
 }
 
 export const Dropdown = ({
-  value = "",
+  value = '',
   onChange,
   options = [],
   label,
-  placeholder = "Selecione",
+  placeholder = 'Selecione',
   classNameWrapper,
   classNameTrigger,
   classNameMenu,
@@ -39,7 +39,7 @@ export const Dropdown = ({
 
   useOutside(dropdownRef as RefObject<HTMLElement>, () => setIsOpen(false));
 
-  const selectedLabel = options.find((opt) => opt.value === value)?.label || "";
+  const selectedLabel = options.find((opt) => opt.value === value)?.label || '';
 
   return (
     <div className={`${s.container} ${classNameWrapper}`} ref={dropdownRef}>
@@ -72,7 +72,7 @@ export const Dropdown = ({
                         setIsOpen(false);
                       }}
                       className={`${s.item} ${
-                        value === option.value ? s.item__selected : ""
+                        value === option.value ? s.item__selected : ''
                       }`}
                       type="button"
                     >

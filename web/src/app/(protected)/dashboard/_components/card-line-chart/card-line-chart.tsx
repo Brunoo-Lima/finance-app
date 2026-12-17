@@ -8,7 +8,7 @@ import { ITransaction } from '@/@types';
 import { Skeleton } from '@/components/ui/loading/skeleton-pulse/skeleton-pulse';
 
 const LineChartCustom = dynamic(
-  () => import('@/components/ui/charts/line-chart/line-chart-custom'),
+  () => import('@/components/shared/charts/line-chart/line-chart-custom'),
   { ssr: false, loading: () => <Loading size={32} /> },
 );
 

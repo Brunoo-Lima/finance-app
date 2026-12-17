@@ -3,7 +3,7 @@
 import s from './_transactions.module.scss';
 import { FilterIcon } from 'lucide-react';
 import { useTransactions } from '@/hooks/use-transactions';
-import { Pagination } from '@/components/ui/pagination/pagination';
+import { Pagination } from '@/components/shared/pagination/pagination';
 import { Dropdown } from '@/components/ui/dropdown/dropdown';
 import { InputSearch } from '@/components/ui/input/input-search/input-search';
 import { Filters } from './filters/filters';

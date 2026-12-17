@@ -1,7 +1,7 @@
 import s from './_form.module.scss';
 import { GoalCategory, IGoal, IUpdateGoalRequest } from '@/@types/IGoal';
-import { Modal } from '@/components/ui/modal';
-import { ModalBackground } from '@/components/ui/modal-background';
+import { Modal } from '@/components/shared/modal';
+import { ModalBackground } from '@/components/shared/modal-background';
 import { Button } from '@/components/ui/button/button';
 import * as Input from '@/components/ui/input/input';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';

@@ -3,7 +3,7 @@ import s from './page.module.scss';
 import Link from 'next/link';
 import { ChevronLeftIcon } from 'lucide-react';
 import { ForgotPasswordForm } from '@/app/(public)/esqueci-senha/_components/forgot-password-form/forgot-password-form';
-import { LogoName } from '@/components/ui/logo-name/logo-name';
+import { LogoName } from '@/components/shared/logo-name/logo-name';
 
 export const metadata: Metadata = {
   title: 'Esqueci minha senha',

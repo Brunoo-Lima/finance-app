@@ -7,7 +7,7 @@ import { ITransaction } from '@/@types';
 import { useBalance } from '@/hooks/use-balance';
 
 const PieChartCustom = dynamic(
-  () => import('@/components/ui/charts/pie-chart/pie-chart-custom'),
+  () => import('@/components/shared/charts/pie-chart/pie-chart-custom'),
   { ssr: false, loading: () => <Loading size={32} /> },
 );
 

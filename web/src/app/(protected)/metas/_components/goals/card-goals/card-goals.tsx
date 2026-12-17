@@ -1,6 +1,6 @@
 'use client';
 
-import { BarProgress } from '@/components/ui/bar-progress/bar-progress';
+import { BarProgress } from '@/components/shared/bar-progress/bar-progress';
 import { MoneyIcon, TargetIcon } from '@phosphor-icons/react/dist/ssr';
 import s from './_card-goals.module.scss';
 import { GoalCategory, IGoal } from '@/@types/IGoal';
