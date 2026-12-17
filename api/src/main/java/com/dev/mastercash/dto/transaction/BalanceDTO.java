@@ -5,5 +5,6 @@ import java.math.BigDecimal;
 public record BalanceDTO(
         BigDecimal income,
         BigDecimal expense,
-        BigDecimal balance
+        BigDecimal invested, // aportes - resgates
+        BigDecimal balance //saldo disponivel
 ) {}
