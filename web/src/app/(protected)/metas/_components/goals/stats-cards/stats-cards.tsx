@@ -1,7 +1,13 @@
 'use client';
 
 import s from './stats-cards.module.scss';
-import { Card } from '@/components/ui/card/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardIcon,
+  CardTitle,
+} from '@/components/ui/card/card';
 import {
   CalendarDaysIcon,
   DollarSignIcon,
@@ -43,34 +49,61 @@ export const StatsCards = ({ allGoals }: IStatsCardsProps) => {
   return (
     <div className={s.stats__wrapper}>
       <div className={s.stats__cards}>
-        <Card
-          icon={<TargetIcon size={16} color="#ffffff" />}
-          backgroundIcon="#FFFFFF14"
-          backgroundCustom="#ffffff1a"
-          text="Metas ativas"
-          value={allGoals.length || 0}
-        />
+        <Card style={{ backgroundColor: '#ffffff1a' }}>
+          <CardHeader>
+            <CardIcon background="#FFFFFF14">
+              <TargetIcon size={16} color="#ffffff" />
+            </CardIcon>
 
-        <Card
-          icon={<TrendingUpIcon size={16} color="#39BE00" />}
-          backgroundIcon="#39BE0014"
-          text="Total Geral"
-          amount={totalOverall}
-        />
+            <CardTitle>Metas ativas</CardTitle>
+          </CardHeader>
 
-        <Card
-          icon={<DollarSignIcon size={16} color="#39BE00" />}
-          backgroundIcon="#39BE0014"
-          text="Total economizado"
-          amount={totalAchieved}
-        />
+          <CardContent>
+            <h2>{allGoals.length || 0}</h2>
+          </CardContent>
+        </Card>
 
-        <Card
-          icon={<CalendarDaysIcon size={16} color="#ffffff" />}
-          backgroundIcon="#FFFFFF14"
-          text="Contribuição Mensal"
-          amount={totalContributionMonthly}
-        />
+        <Card>
+          <CardHeader>
+            <CardIcon background="#39BE0014">
+              <TrendingUpIcon size={16} color="#39BE00" />
+            </CardIcon>
+
+            <CardTitle>Total Geral</CardTitle>
+          </CardHeader>
+
+          <CardContent>
+            <h2>{formatCurrencyBR(totalOverall ?? 0)}</h2>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardIcon background="#39BE0014">
+              <DollarSignIcon size={16} color="#39BE00" />
+            </CardIcon>
+
+            <CardTitle>Total economizado</CardTitle>
+          </CardHeader>
+
+          <CardContent>
+            <h2>{formatCurrencyBR(totalAchieved ?? 0)}</h2>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardIcon background="#FFFFFF14">
+              <CalendarDaysIcon size={16} color="#ffffff" />
+            </CardIcon>
+
+            <CardTitle>Contribuição Mensal</CardTitle>
+          </CardHeader>
+
+          <CardContent>
+            <h2>{formatCurrencyBR(totalContributionMonthly ?? 0)}</h2>
+          </CardContent>
+        </Card>
       </div>
 
       <div className={s.card__custom__container}>
