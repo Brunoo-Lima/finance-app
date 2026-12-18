@@ -39,12 +39,12 @@ public interface TransactionRepository
     BigDecimal sumByUserIdAndType(String userId, TransactionType type);
 
     @Query("""
-    SELECT COALESCE(SUM(t.amount), 0)
-    FROM Transaction t
-    WHERE t.user.id = :userId
-      AND t.type = :type
-      AND t.date >= :from
-      AND t.date < :to
+        SELECT COALESCE(SUM(t.amount), 0)
+        FROM Transaction t
+        WHERE t.user.id = :userId
+            AND t.type = :type
+            AND t.date >= :from
+            AND t.date < :to
     """)
     BigDecimal sumByUserIdAndTypeAndPeriod(
             @Param("userId") String userId,
@@ -54,16 +54,17 @@ public interface TransactionRepository
 
     //Com SELECT new ..., o Hibernate já devolve List<CategoryTotalDto> pronto
     @Query("""
-        SELECT new com.dev.mastercash.dto.transaction.CategoryTotalDTO(t.category.name, SUM(t.amount))
+        SELECT new com.dev.mastercash.dto.transaction.CategoryTotalDTO(t.category, SUM(t.amount))
         FROM Transaction t
-        WHERE t.type = com.dev.mastercash.enums.TransactionType.EXPENSE
-            AND t.date BETWEEN :start AND :end
-            AND t.user.id = :userId
-        GROUP BY t.category.name
+        WHERE t.type = com.dev.mastercash.enums.TransactionType.DESPESA
+          AND t.user.id = :userId
+          AND t.date >= :start
+          AND t.date < :end
+        GROUP BY t.category
         ORDER BY SUM(t.amount) DESC
     """)
     List<CategoryTotalDTO> sumByCategory(
             @Param("userId") String userId,
-            @Param("start") LocalDate start,
-            @Param("end") LocalDate end);
+            @Param("start") Instant start,
+            @Param("end") Instant end);
 }

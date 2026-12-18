@@ -15,7 +15,9 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -23,6 +25,8 @@ public class TransactionService {
 
     @Autowired
     private TransactionRepository repository;
+
+    private static final ZoneId ZONE = ZoneId.of("America/Sao_Paulo");
 
     @Transactional(readOnly = true)
     public Page<TransactionResponseDTO> findAllPaged( String userId,
@@ -99,10 +103,17 @@ public class TransactionService {
 
     @Transactional(readOnly = true)
     public List<CategoryTotalDTO> totalsByCategory(String userId, LocalDate start, LocalDate end) {
-        if(start.isAfter(end)) {
+        LocalDate today = LocalDate.now(ZONE);
+        LocalDate s = start != null ? start : today.withDayOfMonth(1);
+        LocalDate e = end != null ? end : today.withDayOfMonth(today.lengthOfMonth());
+
+        if (s.isAfter(e)) {
             throw new IllegalArgumentException("start must be before or equal to end");
         }
-        return repository.sumByCategory(userId, start, end);
+
+        Instant from = s.atStartOfDay(ZONE).toInstant();
+        Instant to = e.plusDays(1).atStartOfDay(ZONE).toInstant();
+        return repository.sumByCategory(userId, from, to);
     }
 
     private Transaction getUserTransactionFounded(String id, User user) {

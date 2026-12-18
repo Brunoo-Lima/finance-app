@@ -81,8 +81,8 @@ public class TransactionController {
     @GetMapping("/summary/by-category")
     public List<CategoryTotalDTO> byCategory(
             @AuthenticationPrincipal User user,
-            @RequestParam LocalDate start,
-            @RequestParam LocalDate end) {
+            @RequestParam(required = false) LocalDate start,
+            @RequestParam(required = false) LocalDate end) {
         return service.totalsByCategory(user.getId(), start, end);
     }
 }
