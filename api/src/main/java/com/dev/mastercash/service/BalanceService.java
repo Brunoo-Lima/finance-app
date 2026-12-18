@@ -23,7 +23,12 @@ public class BalanceService {
     private static final ZoneId ZONE = ZoneId.of("America/Sao_Paulo");
 
     @Transactional(readOnly = true)
-    public BalanceDTO getBalance(User user){
+    public BalanceDTO getBalance(User user, LocalDate requestedFrom, LocalDate requestedTo){
+        if (requestedFrom != null && requestedTo != null) {
+            PeriodTotalsDTO period = totalsOf(user, requestedFrom, requestedTo.plusDays(1));
+            BigDecimal balance = period.income().subtract(period.expense()).subtract(period.invested());
+            return new BalanceDTO(period.income(), period.expense(), period.invested(), balance, period, period);
+        }
 
         // all-time (sem período)
         BigDecimal income = sum(user, TransactionType.DEPOSITO);
