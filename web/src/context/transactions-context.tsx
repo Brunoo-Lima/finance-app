@@ -7,7 +7,6 @@ import {
   TransactionType,
 } from '@/@types/ITransaction';
 import { useDebounce } from '@/hooks/use-debounce';
-import { useDashboard } from '@/hooks/use-dashboard';
 import {
   createContext,
   ReactNode,
@@ -19,6 +18,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { keepPreviousData } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useGetTransactions } from '@/api';
+import { usePeriodFilter } from '@/hooks/use-period-filter';
 
 export type TransactionFilters = {
   search: string;
@@ -77,7 +77,7 @@ export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
     useState<ITransaction | null>(null);
   const [deleteDataUser, setDeleteDataUser] = useState(false);
 
-  const { from, to } = useDashboard();
+  const { from, to } = usePeriodFilter();
 
   const page = Math.max(Number(searchParams.get('page')) || 1, 1);
   const urlSearch = searchParams.get('search') ?? '';
