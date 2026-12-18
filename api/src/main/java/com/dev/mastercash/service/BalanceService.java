@@ -6,18 +6,21 @@ import com.dev.mastercash.entity.User;
 import com.dev.mastercash.enums.TransactionType;
 import com.dev.mastercash.repository.TransactionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 @Service
 public class BalanceService {
 
     @Autowired
     private TransactionRepository repository;
+
+    private static final ZoneId ZONE = ZoneId.of("America/Sao_Paulo");
 
     @Transactional(readOnly = true)
     public BalanceDTO getBalance(User user){
@@ -37,7 +40,7 @@ public class BalanceService {
                 .add(redemptions);
 
         // períodos
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(ZONE);
         LocalDate startCurrent = today.withDayOfMonth(1);
         LocalDate endCurrent = today.plusDays(1); //inclui hoje
 
@@ -68,7 +71,10 @@ public class BalanceService {
 
     // por período
     private BigDecimal sum(User user, TransactionType type, LocalDate from, LocalDate to) {
-        BigDecimal value = repository.sumByUserIdAndTypeAndPeriod(user.getId(), type, from, to);
+        Instant start = from.atStartOfDay(ZONE).toInstant();
+        Instant end = to.atStartOfDay(ZONE).toInstant();
+
+        BigDecimal value = repository.sumByUserIdAndTypeAndPeriod(user.getId(), type, start, end);
         return value != null ? value : BigDecimal.ZERO;
     }
 }

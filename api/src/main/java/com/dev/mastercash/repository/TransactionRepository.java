@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.Optional;
 
 @Repository
@@ -45,6 +45,6 @@ public interface TransactionRepository
     BigDecimal sumByUserIdAndTypeAndPeriod(
             @Param("userId") String userId,
             @Param("type") TransactionType type,
-            @Param("from") LocalDate from,
-            @Param("to") LocalDate to);
+            @Param("from") Instant from,
+            @Param("to") Instant to);
 }
