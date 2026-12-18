@@ -11,7 +11,7 @@ import { Transactions } from './_components/transactions';
 
 import s from './_page.module.scss';
 import { ActionsHeader } from './_components/actions-header/actions-header';
-import { StatsCards } from './_components/stats-cards/stats-cards';
+import { Stats } from './_components/stats-cards/stats';
 
 export const metadata: Metadata = {
   title: 'Transações',
@@ -34,10 +34,7 @@ export default function TransactionsPage() {
         </PageActions>
       </PageHeader>
 
-      <div className={s.cards__wrapper}>
-        <StatsCards />
-      </div>
-
+      <Stats />
       <Transactions />
     </PageContainer>
   );

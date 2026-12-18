@@ -22,7 +22,11 @@ export const getVariation = (current: number, previous: number) => {
   return Math.round(((current - previous) / previous) * 100);
 };
 
-export const StatsCards = ({ balanceParams }: { balanceParams?: BalanceQueryParams }) => {
+export const StatsCards = ({
+  balanceParams,
+}: {
+  balanceParams?: BalanceQueryParams;
+}) => {
   const { data } = useGetBalance(balanceParams);
 
   const variationIncome = getVariation(
