@@ -15,8 +15,6 @@ import {
   useState,
 } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { keepPreviousData } from '@tanstack/react-query';
-import { format } from 'date-fns';
 import { useGetTransactions } from '@/api';
 import { usePeriodFilter } from '@/hooks/use-period-filter';
 
@@ -130,20 +128,17 @@ export const TransactionsProvider = ({ children }: { children: ReactNode }) => {
     if (page !== 1) setParams({ page: undefined });
   }, [from, to]);
 
-  const { data, isLoading, isFetching, isError } = useGetTransactions(
-    {
-      page,
-      size: PAGE_SIZE,
-      sort: `${sort.sortBy},${sort.order}`,
-      search: urlSearch || undefined,
-      category: filters.category || undefined,
-      type: filters.type || undefined,
-      payment: filters.payment || undefined,
-      from: from ? format(from, 'yyyy-MM-dd') : undefined,
-      to: to ? format(to, 'yyyy-MM-dd') : undefined,
-    },
-    { placeholderData: keepPreviousData },
-  );
+  const { data, isLoading, isFetching, isError } = useGetTransactions({
+    page,
+    size: PAGE_SIZE,
+    sort: `${sort.sortBy},${sort.order}`,
+    search: urlSearch || undefined,
+    category: filters.category || undefined,
+    type: filters.type || undefined,
+    payment: filters.payment || undefined,
+    from: from ?? undefined,
+    to: to ?? undefined,
+  });
 
   const handlePageChange = (p: number) =>
     setParams({ page: p === 1 ? undefined : p });

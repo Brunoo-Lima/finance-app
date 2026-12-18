@@ -5,23 +5,18 @@ import Link from 'next/link';
 
 import s from './_transactions.module.scss';
 import { Skeleton } from '@/components/ui/loading/skeleton-pulse/skeleton-pulse';
-import { ITransaction } from '@/@types';
+import { useTransactions } from '@/hooks/use-transactions';
 
-interface ITransactionsProps {
-  allTransactions?: ITransaction[];
-  isLoading: boolean;
-}
+export const Transactions = () => {
+  const { transactions, isLoading } = useTransactions();
+  const isEmpty = transactions?.length === 0;
 
-export const Transactions = ({
-  allTransactions,
-  isLoading,
-}: ITransactionsProps) => {
-  const isEmpty = allTransactions?.length === 0;
+  const recent = transactions.slice(0, 6) ?? [];
 
   return (
     <div className={s.transactions__wrapper}>
       <div className={s.transactions__header}>
-        <strong>Transações</strong>
+        <strong>Transações recentes</strong>
         <Link href={'/transacoes'} className={s.link__more}>
           Ver mais
         </Link>
@@ -33,8 +28,7 @@ export const Transactions = ({
             <Skeleton type="title" width={'100%'} />
           </div>
         ) : (
-          allTransactions &&
-          allTransactions.map((transaction) => (
+          recent.map((transaction) => (
             <CardTransaction key={transaction.id} transaction={transaction} />
           ))
         )}

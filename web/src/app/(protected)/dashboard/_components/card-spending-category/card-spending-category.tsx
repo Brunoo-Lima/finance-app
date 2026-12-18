@@ -36,7 +36,7 @@ export const CardSpendingCategory = ({
             <Skeleton type="title" width={'100%'} />
           </div>
         ) : (
-          expensesByCategory.map(({ category, total }) => {
+          expensesByCategory.slice(0, 5).map(({ category, total }) => {
             const percentage =
               totalExpenses > 0 ? Math.round((total / totalExpenses) * 100) : 0;
 

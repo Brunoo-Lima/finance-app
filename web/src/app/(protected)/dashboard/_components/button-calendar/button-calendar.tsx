@@ -5,10 +5,11 @@ import { parseAsString, useQueryState } from 'nuqs';
 import { Button } from '@/components/ui/button/button';
 
 import s from './_button-calendar.module.scss';
-import { useState } from 'react';
-import { startOfMonth, endOfMonth, format, parse, isValid } from 'date-fns';
+import { RefObject, useRef, useState } from 'react';
+import { startOfMonth, endOfMonth, format } from 'date-fns';
 import { MONTHS, YEARS } from './_constants';
 import { usePeriodFilter } from '@/hooks/use-period-filter';
+import { useOutside } from '@/hooks/use-outside';
 
 const DATE_FORMAT = 'yyyy-MM-dd';
 
@@ -21,6 +22,9 @@ export const ButtonCalendar = () => {
   const [, setFrom] = useQueryState('from', urlOptions);
   const [, setTo] = useQueryState('to', urlOptions);
   const [isExpanded, setIsExpanded] = useState(false);
+  const calendarRef = useRef<HTMLDivElement>(null);
+
+  useOutside(calendarRef as RefObject<HTMLElement>, () => setIsExpanded(false));
 
   const { filterMode, selectedMonth, selectedYear } = usePeriodFilter();
 
@@ -57,7 +61,7 @@ export const ButtonCalendar = () => {
       </Button>
 
       {isExpanded && (
-        <div className={s.calendar__container}>
+        <div className={s.calendar__container} ref={calendarRef}>
           <div className={s.mode__toggle}>
             <button
               className={`${s.mode__btn} ${filterMode === 'general' ? s.mode__btn_active : ''}`}

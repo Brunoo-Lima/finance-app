@@ -16,12 +16,7 @@ export const DashLayout = () => {
   const { data: allGoals, isLoading: isLoadingGoals } = useGetGoals({
     size: 5,
   });
-  const { data: recentTransactions, isLoading: isLoadingRecent } =
-    useGetTransactions({
-      size: 7,
-      from: from ?? undefined,
-      to: to ?? undefined,
-    });
+
   const { data: allTransactions, isLoading: isLoadingTransactions } =
     useGetTransactions({
       size: 1000,
@@ -45,15 +40,13 @@ export const DashLayout = () => {
           />
         </div>
 
-        <Transactions
-          allTransactions={recentTransactions?.list}
-          isLoading={isLoadingRecent}
-        />
+        <Transactions />
       </div>
 
       <div className={s.cards__resumes}>
         {/* <CardNextAccounts /> */}
         <CardGoals allGoals={allGoals?.list} isLoading={isLoadingGoals} />
+
         <CardSpendingCategory
           transactions={allTransactions}
           isLoading={isLoadingTransactions}
