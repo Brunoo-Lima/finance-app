@@ -10,8 +10,8 @@ import { StatsCards } from './stats-cards/stats-cards';
 import { useDeleteGoal, useGetGoals, useUpdateGoalStatus } from '@/api';
 import { usePagination } from '@/hooks/use-pagination';
 
-const FormUpdateGoal = dynamic(
-  () => import('../form/form-update-goal').then((mod) => mod.FormUpdateGoal),
+const FormUpsertGoal = dynamic(
+  () => import('../form/form-upsert-goal').then((mod) => mod.FormUpsertGoal),
   { loading: () => null },
 );
 
@@ -154,7 +154,7 @@ export const Goals = () => {
       </div>
 
       {activeModal === 'update' && (
-        <FormUpdateGoal
+        <FormUpsertGoal
           selected={selectedGoal}
           onClose={() => setActiveModal(null)}
         />

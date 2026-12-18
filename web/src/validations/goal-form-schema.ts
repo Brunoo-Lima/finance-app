@@ -1,15 +1,9 @@
-import { GoalCategory } from '@/@types';
+import { GoalCategory, GoalStatus } from '@/@types';
 import { parseCurrency } from '@/utils/format-currency';
 import { z } from 'zod';
 
 const GoalCategoryEnum = z.enum(GoalCategory);
-
-const GoalStatusEnum = z.enum([
-  'COMPLETED',
-  'CANCELLED',
-  'IN_PROGRESS',
-  'PENDING',
-]);
+const GoalStatusEnum = z.enum(GoalStatus);
 
 export const createGoalFormSchema = z.object({
   title: z.string().min(1, 'Nome é obrigatório'),

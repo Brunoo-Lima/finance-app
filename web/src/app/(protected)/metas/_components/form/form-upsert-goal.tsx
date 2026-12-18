@@ -11,19 +11,25 @@ import {
 } from '@/validations/goal-form-schema';
 import { toast } from 'sonner';
 import { Dropdown } from '@/components/ui/dropdown/dropdown';
-import { formatCurrencyInput, parseCurrency } from '@/utils/format-currency';
+import {
+  formatCurrencyBR,
+  formatCurrencyInput,
+  parseCurrency,
+} from '@/utils/format-currency';
 import { DatePicker } from '@/components/ui/date-picker/date-picker';
-import { createEventKey, useCreateGoal } from '@/api';
+import { createEventKey, useCreateGoal, useUpdateGoal } from '@/api';
 import { getErrorMessage } from '@/utils/error-get-message';
-import { GoalCategory, GoalStatus } from '@/@types';
+import { GoalCategory, GoalStatus, IGoal, IUpdateGoalRequest } from '@/@types';
 import { useRef } from 'react';
 import { goalCategoryList } from '@/utils/goal-category-list';
+import { parse } from 'date-fns';
 
-interface IFormCreateGoalProps {
+interface IFormUpsertGoalProps {
+  selected: IGoal | null;
   onClose: () => void;
 }
 
-export const FormCreateGoal = ({ onClose }: IFormCreateGoalProps) => {
+export const FormUpsertGoal = ({ onClose, selected }: IFormUpsertGoalProps) => {
   const {
     register,
     control,
@@ -32,21 +38,36 @@ export const FormCreateGoal = ({ onClose }: IFormCreateGoalProps) => {
   } = useForm<ICreateGoalFormSchema>({
     resolver: zodResolver(createGoalFormSchema),
     defaultValues: {
-      title: '',
-      category: 'EDUCACAO' as GoalCategory,
-      monthlyContribution: '',
-      amountSaved: '',
-      targetValue: '',
-      status: 'IN_PROGRESS',
-      dateFinal: new Date(),
+      title: selected ? selected.title : '',
+      category: selected ? selected.category : ('EDUCACAO' as GoalCategory),
+      monthlyContribution: selected
+        ? formatCurrencyBR(selected?.monthlyContribution as number)
+        : '',
+      amountSaved: selected
+        ? formatCurrencyBR(selected?.amountSaved as number)
+        : '',
+      targetValue: selected
+        ? formatCurrencyBR(selected?.targetValue as number)
+        : '',
+      status: selected ? selected.status : ('IN_PROGRESS' as GoalStatus),
+      dateFinal: selected
+        ? parse(selected.dateFinal.slice(0, 10), 'yyyy-MM-dd', new Date())
+        : new Date(),
     },
     mode: 'onChange',
   });
 
   const eventKey = useRef(createEventKey());
-  const { mutate, isPending } = useCreateGoal({
+  const createMutation = useCreateGoal({
     onSuccess: () => {
       toast.success('Meta criada com sucesso!');
+      onClose();
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
+  const updateMutation = useUpdateGoal({
+    onSuccess: () => {
+      toast.success('Meta atualizada com sucesso!');
       onClose();
     },
     onError: (error) => toast.error(getErrorMessage(error)),
@@ -58,22 +79,50 @@ export const FormCreateGoal = ({ onClose }: IFormCreateGoalProps) => {
   };
 
   const onSubmit: SubmitHandler<ICreateGoalFormSchema> = (data) => {
-    mutate({
-      title: data.title,
-      targetValue: parseCurrency(data.targetValue),
-      amountSaved: parseCurrency(data.amountSaved),
-      monthlyContribution: parseCurrency(data.monthlyContribution),
-      category: data.category,
-      dateFinal: data.dateFinal.toISOString(),
-      status: data.status as GoalStatus,
-      eventKey: eventKey.current,
-    });
+    if (selected) {
+      const updatedData: IUpdateGoalRequest = {
+        ...(data.title !== undefined && { title: data.title }),
+        ...(data.targetValue !== undefined && {
+          targetValue: parseCurrency(data.targetValue),
+        }),
+        ...(data.monthlyContribution !== undefined && {
+          monthlyContribution: parseCurrency(data.monthlyContribution),
+        }),
+        ...(data.category !== undefined && {
+          category: GoalCategory[data.category],
+        }),
+        ...(data.dateFinal !== undefined && {
+          dateFinal: data.dateFinal.toISOString(),
+        }),
+      };
+
+      updateMutation.mutate({
+        id: selected.id,
+        body: updatedData,
+      });
+    } else {
+      createMutation.mutate({
+        title: data.title,
+        targetValue: parseCurrency(data.targetValue),
+        amountSaved: parseCurrency(data.amountSaved),
+        monthlyContribution: parseCurrency(data.monthlyContribution),
+        category: data.category,
+        dateFinal: data.dateFinal.toISOString(),
+        status: data.status as GoalStatus,
+        eventKey: eventKey.current,
+      });
+    }
   };
+
+  const isPending = createMutation.isPending || updateMutation.isPending;
 
   return (
     <ModalBackground>
       <Modal.Root onClose={onClose} className={s.modal__root}>
-        <Modal.Header title="Criar meta financeira" onClose={onClose} />
+        <Modal.Header
+          title={`${selected ? 'Atualizar ' : 'Criar '} meta financeira`}
+          onClose={onClose}
+        />
 
         <form className={s.form} onSubmit={handleSubmit(onSubmit)}>
           <Modal.Content className={s.modal__content}>
@@ -187,10 +236,6 @@ export const FormCreateGoal = ({ onClose }: IFormCreateGoalProps) => {
                       {
                         label: 'Em progresso',
                         value: 'IN_PROGRESS',
-                      },
-                      {
-                        label: 'Pendente',
-                        value: 'PENDING',
                       },
                     ]}
                     value={field.value}

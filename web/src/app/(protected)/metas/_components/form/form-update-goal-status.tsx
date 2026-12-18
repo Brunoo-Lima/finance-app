@@ -59,7 +59,7 @@ export const FormUpdateGoalStatus = ({
   return (
     <ModalBackground>
       <Modal.Root onClose={onClose} className={s.modal__root}>
-        <Modal.Header title="Editar meta financeira" onClose={onClose} />
+        <Modal.Header title="Editar status da meta" onClose={onClose} />
 
         <form className={s.form} onSubmit={handleSubmit(onSubmit)}>
           <Modal.Content className={s.modal__content}>
@@ -83,10 +83,6 @@ export const FormUpdateGoalStatus = ({
                       {
                         label: 'Em progresso',
                         value: 'IN_PROGRESS',
-                      },
-                      {
-                        label: 'Pendente',
-                        value: 'PENDING',
                       },
                     ]}
                     value={field.value}

@@ -20,7 +20,6 @@ export enum GoalStatus {
   COMPLETED = 'COMPLETED',
   CANCELLED = 'CANCELLED',
   IN_PROGRESS = 'IN_PROGRESS',
-  PENDING = 'PENDING',
 }
 
 export interface IGoal {

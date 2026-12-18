@@ -65,7 +65,7 @@ export const FormAddContribution = ({
   return (
     <ModalBackground>
       <Modal.Root onClose={onClose} className={s.modal__root}>
-        <Modal.Header title="Editar meta financeira" onClose={onClose} />
+        <Modal.Header title="Adicionar valor" onClose={onClose} />
 
         <form className={s.form} onSubmit={handleSubmit(onSubmit)}>
           <Modal.Content className={s.modal__content}>
