@@ -39,7 +39,7 @@ public class GoalService {
         return toResponse(goal);
     }
 
-    // NÃO anotar com @Transactional: a violação de unicidade precisa
+    // NÃO colocar @Transactional: a violação de unicidade precisa
     // terminar a transação do saveAndFlush para o catch poder reconsultar.
     public GoalResponseDTO create(GoalCreateDTO dto, User user, String idempotencyKey) {
         return repository.findByUserIdAndEventKey(user.getId(), idempotencyKey)
