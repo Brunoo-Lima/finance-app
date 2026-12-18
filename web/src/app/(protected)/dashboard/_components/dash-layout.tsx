@@ -46,11 +46,7 @@ export const DashLayout = () => {
       <div className={s.cards__resumes}>
         {/* <CardNextAccounts /> */}
         <CardGoals allGoals={allGoals?.list} isLoading={isLoadingGoals} />
-
-        <CardSpendingCategory
-          transactions={allTransactions}
-          isLoading={isLoadingTransactions}
-        />
+        <CardSpendingCategory from={from ?? undefined} to={to ?? undefined} />
         {/* <CardBudget /> */}
       </div>
     </div>

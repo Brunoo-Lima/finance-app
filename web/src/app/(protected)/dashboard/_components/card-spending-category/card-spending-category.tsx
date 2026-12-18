@@ -4,29 +4,38 @@ import { BarProgress } from '@/components/shared/bar-progress/bar-progress';
 import s from './_card-category.module.scss';
 import { getCategoryLabel } from '@/app/(protected)/transacoes/_constants';
 import { Skeleton } from '@/components/ui/loading/skeleton-pulse/skeleton-pulse';
-import { ITransaction, TransactionCategory } from '@/@types';
-import { useExpensesByCategory } from '@/hooks/use-expenses-by-category';
+import { TransactionCategory } from '@/@types';
+import { useGetTransactionsByCategory } from '@/api';
+import Link from 'next/link';
 
 interface ICardSpendingCategoryProps {
-  transactions?: { list: ITransaction[] };
-  isLoading: boolean;
+  from?: string;
+  to?: string;
 }
 
 export const CardSpendingCategory = ({
-  transactions,
-  isLoading,
+  from,
+  to,
 }: ICardSpendingCategoryProps) => {
-  const expensesByCategory = useExpensesByCategory(transactions);
+  const { data: expenses = [], isLoading } = useGetTransactionsByCategory({
+    from,
+    to,
+  });
 
-  const isEmpty = expensesByCategory.length === 0;
-  const totalExpenses = expensesByCategory.reduce((acc, c) => acc + c.total, 0);
+  const top5 = expenses.slice(0, 5);
+  const isEmpty = !isLoading && top5.length === 0;
+  const totalExpenses = expenses.reduce((acc, c) => acc + c.total, 0);
 
   return (
     <div
       className={`${s.card__spending__category__container} ${isEmpty && s.card__empty}`}
     >
       <div className={s.sub__header}>
-        <strong>Gastos por categoria</strong>
+        <strong>Maiores gastos por categoria</strong>
+
+        <Link href={'/transacoes'} className={s.link__more}>
+          Ver mais
+        </Link>
       </div>
 
       <div className={s.bars__progress}>
@@ -36,7 +45,7 @@ export const CardSpendingCategory = ({
             <Skeleton type="title" width={'100%'} />
           </div>
         ) : (
-          expensesByCategory.slice(0, 5).map(({ category, total }) => {
+          top5.slice(0, 5).map(({ category, total }) => {
             const percentage =
               totalExpenses > 0 ? Math.round((total / totalExpenses) * 100) : 0;
 
