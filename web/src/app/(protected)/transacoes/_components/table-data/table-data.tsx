@@ -8,10 +8,10 @@ import { useModalState } from '@/hooks/use-modal-state';
 import { useTransactions } from '@/hooks/use-transactions';
 import dynamic from 'next/dynamic';
 
-const FormUpdateTransaction = dynamic(
+const FormUpsertTransaction = dynamic(
   () =>
-    import('../form/form-update-transaction').then(
-      (mod) => mod.FormUpdateTransaction,
+    import('../form/form-upsert-transaction').then(
+      (mod) => mod.FormUpsertTransaction,
     ),
   { ssr: false },
 );
@@ -81,8 +81,8 @@ export const TableData = ({ data, isEmpty, onDelete }: ITableDataProps) => {
       </div>
 
       {activeModal === 'edit' && (
-        <FormUpdateTransaction
-          transaction={selectedTransaction}
+        <FormUpsertTransaction
+          selected={selectedTransaction}
           onClose={() => setActiveModal(null)}
         />
       )}

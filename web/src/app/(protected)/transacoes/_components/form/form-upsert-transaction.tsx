@@ -1,10 +1,10 @@
 import { Controller, useForm } from 'react-hook-form';
 import {
   TransactionCategory,
-  ITransaction,
   PaymentMethod,
   TransactionType,
   IUpdateTransactionRequest,
+  ITransaction,
 } from '@/@types/ITransaction';
 import s from './_form.module.scss';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,29 +17,31 @@ import { ModalBackground } from '@/components/shared/modal-background';
 import { Modal } from '@/components/shared/modal';
 import { Button } from '@/components/ui/button/button';
 import { Dropdown } from '@/components/ui/dropdown/dropdown';
-import {
-  formatCurrencyBR,
-  formatCurrencyInput,
-  parseCurrency,
-} from '@/utils/format-currency';
-import { parse } from 'date-fns';
-import { DatePicker } from '@/components/ui/date-picker/date-picker';
-import { paymentList } from '@/utils/payment-list';
-import { transactionTypeList } from '@/utils/transaction-type-list';
-import { transactionCategoryList } from '@/utils/transaction-category-list';
-import { useUpdateTransaction } from '@/api';
-import { toast } from 'sonner';
-import { getErrorMessage } from '@/utils/error-get-message';
 
-interface IFormUpdateTransactionProps {
+import { formatCurrencyInput, parseCurrency } from '@/utils/format-currency';
+import { toast } from 'sonner';
+import { transactionCategoryList } from '@/utils/transaction-category-list';
+import { transactionTypeList } from '@/utils/transaction-type-list';
+import { paymentList } from '@/utils/payment-list';
+import { DatePicker } from '@/components/ui/date-picker/date-picker';
+import { getErrorMessage } from '@/utils/error-get-message';
+import {
+  createEventKey,
+  useCreateTransaction,
+  useUpdateTransaction,
+} from '@/api';
+import { useRef } from 'react';
+import { parse } from 'date-fns';
+
+interface IFormUpsertTransactionProps {
+  selected: ITransaction | null;
   onClose: () => void;
-  transaction?: ITransaction | null;
 }
 
-export const FormUpdateTransaction = ({
+export const FormUpsertTransaction = ({
+  selected,
   onClose,
-  transaction,
-}: IFormUpdateTransactionProps) => {
+}: IFormUpsertTransactionProps) => {
   const {
     register,
     control,
@@ -48,19 +50,32 @@ export const FormUpdateTransaction = ({
   } = useForm<ITransactionFormSchema>({
     resolver: zodResolver(transactionFormSchema),
     defaultValues: {
-      title: transaction?.title,
-      amount: formatCurrencyBR(transaction?.amount || 0),
-      category: transaction?.category,
-      transactionType: transaction?.type,
-      payment: transaction?.payment,
-      date: transaction
-        ? parse(transaction.date.slice(0, 10), 'yyyy-MM-dd', new Date())
+      title: selected ? selected.title : '',
+      amount: selected ? selected.amount.toString() : '',
+      category: selected
+        ? selected.category
+        : ('ALIMENTACAO' as TransactionCategory),
+      transactionType: selected
+        ? selected.type
+        : ('DEPOSITO' as TransactionType),
+      payment: selected ? selected.payment : ('PIX' as PaymentMethod),
+      date: selected
+        ? parse(selected.date.slice(0, 10), 'yyyy-MM-dd', new Date())
         : new Date(),
     },
     mode: 'onChange',
   });
 
-  const { mutate, isPending } = useUpdateTransaction({
+  const eventKey = useRef(createEventKey());
+  const createMutation = useCreateTransaction({
+    onSuccess: () => {
+      toast.success('Transação criada com sucesso!');
+      onClose();
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
+
+  const updateMutation = useUpdateTransaction({
     onSuccess: () => {
       toast.success('Transação atualizada com sucesso!');
       onClose();
@@ -74,7 +89,7 @@ export const FormUpdateTransaction = ({
   };
 
   const onSubmit = (data: ITransactionFormSchema) => {
-    if (transaction) {
+    if (selected) {
       const updatedTransaction: IUpdateTransactionRequest = {
         title: data.title,
         amount: parseCurrency(data.amount),
@@ -84,17 +99,32 @@ export const FormUpdateTransaction = ({
         date: data.date.toISOString(),
       };
 
-      mutate({
-        id: transaction.id,
+      updateMutation.mutate({
+        id: selected.id,
         body: updatedTransaction,
+      });
+    } else {
+      createMutation.mutate({
+        title: data.title,
+        amount: parseCurrency(data.amount),
+        type: TransactionType[data.transactionType],
+        category: TransactionCategory[data.category],
+        payment: PaymentMethod[data.payment],
+        date: data.date.toISOString(),
+        eventKey: eventKey.current,
       });
     }
   };
 
+  const isPending = createMutation.isPending || updateMutation.isPending;
+
   return (
     <ModalBackground>
       <Modal.Root className={s.modal__root__custom} onClose={onClose}>
-        <Modal.Header title="Editar transação" onClose={onClose} />
+        <Modal.Header
+          title={`${selected ? 'Atualizar ' : 'Nova '} transação`}
+          onClose={onClose}
+        />
 
         <form onSubmit={handleSubmit(onSubmit)} className={s.form}>
           <Modal.Content className={s.modal__content}>
@@ -189,7 +219,7 @@ export const FormUpdateTransaction = ({
               name="date"
               render={({ field }) => (
                 <DatePicker
-                  label="Data final"
+                  label="Data"
                   {...field}
                   value={field.value}
                   onChange={field.onChange}
