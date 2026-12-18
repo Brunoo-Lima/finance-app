@@ -1,5 +1,6 @@
 package com.dev.mastercash.dto.transaction;
 
+import com.dev.mastercash.enums.TransactionCategory;
 import java.math.BigDecimal;
 
-public record CategoryTotalDTO(String category, BigDecimal total) {}
+public record CategoryTotalDTO(TransactionCategory category, BigDecimal total) {}
