@@ -6,9 +6,15 @@ import { useState } from 'react';
 import { formatCurrencyBR } from '@/utils/format-currency';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { useGetBalance } from '@/api';
+import { format } from 'date-fns';
+import { usePeriodFilter } from '@/hooks/use-period-filter';
 
 export const SubUsernameBalance = () => {
-  const { data } = useGetBalance();
+  const { from, to } = usePeriodFilter();
+  const { data } = useGetBalance({
+    from: from ? format(from, 'yyyy-MM-dd') : undefined,
+    to: to ? format(to, 'yyyy-MM-dd') : undefined,
+  });
   const [isVisibleBalance, setIsVisibleBalance] = useState<boolean>(false);
 
   return (

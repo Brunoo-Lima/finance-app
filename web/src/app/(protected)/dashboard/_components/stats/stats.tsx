@@ -9,9 +9,15 @@ import {
 } from '@/components/ui/card/card';
 import { PiggyBankIcon } from 'lucide-react';
 import { useGetBalance } from '@/api';
+import { format } from 'date-fns';
+import { usePeriodFilter } from '@/hooks/use-period-filter';
 
 export const Stats = () => {
-  const { data } = useGetBalance();
+  const { from, to } = usePeriodFilter();
+  const { data } = useGetBalance({
+    from: from ?? undefined,
+    to: to ?? undefined,
+  });
 
   const income = data?.income ?? 0;
   const expense = data?.expense ?? 0;
@@ -24,7 +30,12 @@ export const Stats = () => {
 
   return (
     <div className={s.cards__wrapper}>
-      <StatsCards />
+      <StatsCards
+        balanceParams={{
+          from: from ? format(from, 'yyyy-MM-dd') : undefined,
+          to: to ? format(to, 'yyyy-MM-dd') : undefined,
+        }}
+      />
 
       <Card>
         <CardHeader>

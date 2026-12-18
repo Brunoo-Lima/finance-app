@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import type {
   UseMutationOptions,
   UseQueryOptions,
@@ -70,6 +75,7 @@ export const useGetTransactions = (
     queryKey: [...transactionKeys.all, params],
     queryFn: () => getTransactions(params),
     ...options,
+    placeholderData: keepPreviousData, // evita "piscar" ao trocar o mês
   });
 
 export const getTransactionById = async (id: string) => {

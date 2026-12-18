@@ -6,16 +6,16 @@ import { getCategoryLabel } from '@/app/(protected)/transacoes/_constants';
 import { Skeleton } from '@/components/ui/loading/skeleton-pulse/skeleton-pulse';
 import { ITransaction, TransactionCategory } from '@/@types';
 import { useExpensesByCategory } from '@/hooks/use-expenses-by-category';
-import { useGetBalance } from '@/api';
 
 interface ICardSpendingCategoryProps {
   transactions?: { list: ITransaction[] };
+  isLoading: boolean;
 }
 
 export const CardSpendingCategory = ({
   transactions,
+  isLoading,
 }: ICardSpendingCategoryProps) => {
-  const { isLoading } = useGetBalance();
   const expensesByCategory = useExpensesByCategory(transactions);
 
   const isEmpty = expensesByCategory.length === 0;

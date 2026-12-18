@@ -5,6 +5,7 @@ import s from './_card-pie.module.scss';
 import Loading from '@/components/ui/loading/loading';
 import { ITransaction } from '@/@types';
 import { useGetBalance } from '@/api';
+import { usePeriodFilter } from '@/hooks/use-period-filter';
 
 const PieChartCustom = dynamic(
   () => import('@/components/shared/charts/pie-chart/pie-chart-custom'),
@@ -20,7 +21,11 @@ export const CardPieChart = ({
   allTransactions,
   isLoading,
 }: ICardPieChartProps) => {
-  const { data: accountBalance } = useGetBalance();
+  const { from, to } = usePeriodFilter();
+  const { data: accountBalance } = useGetBalance({
+    from: from ?? undefined,
+    to: to ?? undefined,
+  });
 
   const income = accountBalance?.income ?? 0;
   const expense = accountBalance?.expense ?? 0;

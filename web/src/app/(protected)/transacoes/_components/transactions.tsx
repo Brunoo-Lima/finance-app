@@ -15,7 +15,6 @@ import { Skeleton } from '@/components/ui/loading/skeleton-pulse/skeleton-pulse'
 import { transactionTypeList } from '@/utils/transaction-type-list';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/utils/error-get-message';
-import { TransactionCategory } from '@/@types';
 
 const TableData = dynamic(
   () => import('./table-data/table-data').then((mod) => mod.TableData),

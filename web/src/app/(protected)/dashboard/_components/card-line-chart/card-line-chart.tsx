@@ -3,9 +3,9 @@
 import s from './_card-line.chart.module.scss';
 import dynamic from 'next/dynamic';
 import Loading from '@/components/ui/loading/loading';
-import { useDashboard } from '@/hooks/use-dashboard';
 import { ITransaction } from '@/@types';
 import { Skeleton } from '@/components/ui/loading/skeleton-pulse/skeleton-pulse';
+import { usePeriodFilter } from '@/hooks/use-period-filter';
 
 const LineChartCustom = dynamic(
   () => import('@/components/shared/charts/line-chart/line-chart-custom'),
@@ -21,8 +21,7 @@ export const CardLineChart = ({
   allTransactions,
   isLoading,
 }: ICardLineChartProps) => {
-  const { from, selectedMonth, selectedYear } = useDashboard();
-  const filterMode = from === null ? 'general' : 'month';
+  const { filterMode, selectedMonth, selectedYear } = usePeriodFilter();
 
   return (
     <div className={s.card__line__chart__container}>

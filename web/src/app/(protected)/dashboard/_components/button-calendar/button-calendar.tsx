@@ -1,89 +1,44 @@
 'use client';
 
 import { CalendarIcon } from 'lucide-react';
-import { parseAsIsoDate, useQueryState } from 'nuqs';
+import { parseAsString, useQueryState } from 'nuqs';
 import { Button } from '@/components/ui/button/button';
 
 import s from './_button-calendar.module.scss';
-import { useDashboard } from '@/hooks/use-dashboard';
-import { useEffect, useState } from 'react';
-import { startOfMonth, endOfMonth } from 'date-fns';
+import { useState } from 'react';
+import { startOfMonth, endOfMonth, format, parse, isValid } from 'date-fns';
 import { MONTHS, YEARS } from './_constants';
-import { usePathname } from 'next/navigation';
+import { usePeriodFilter } from '@/hooks/use-period-filter';
 
-type FilterMode = 'general' | 'month';
+const DATE_FORMAT = 'yyyy-MM-dd';
+
+const urlOptions = parseAsString.withOptions({
+  scroll: false,
+  shallow: false,
+});
 
 export const ButtonCalendar = () => {
-  const pathname = usePathname();
-  const [, setFromUrl] = useQueryState(
-    'from',
-    parseAsIsoDate.withOptions({ scroll: false, shallow: false }),
-  );
-  const [, setToUrl] = useQueryState(
-    'to',
-    parseAsIsoDate.withOptions({ scroll: false, shallow: false }),
-  );
-  const [isExpanded, setIsExpanded] = useState<boolean>(false);
-  const [filterMode, setFilterMode] = useState<FilterMode>('general');
+  const [, setFrom] = useQueryState('from', urlOptions);
+  const [, setTo] = useQueryState('to', urlOptions);
+  const [isExpanded, setIsExpanded] = useState(false);
 
-  const {
-    setFrom,
-    setTo,
-    selectedMonth,
-    selectedYear,
-    setSelectedMonth,
-    setSelectedYear,
-  } = useDashboard();
+  const { filterMode, selectedMonth, selectedYear } = usePeriodFilter();
 
-  const handleApply = (month: number, year: number) => {
-    const from = startOfMonth(new Date(year, month, 1));
-    const to = endOfMonth(new Date(year, month, 1));
-
-    setFromUrl(from);
-    setToUrl(to);
-    setFrom(from);
-    setTo(to);
-    setIsExpanded(false);
+  const apply = (month: number, year: number) => {
+    const ref = new Date(year, month, 1);
+    setFrom(format(startOfMonth(ref), DATE_FORMAT));
+    setTo(format(endOfMonth(ref), DATE_FORMAT));
   };
 
   const handleGeneralMode = () => {
-    setFilterMode('general');
-    setFromUrl(null);
-    setToUrl(null);
     setFrom(null);
     setTo(null);
     setIsExpanded(false);
   };
 
-  const handleMonthMode = () => {
-    setFilterMode('month');
-    handleApply(selectedMonth, selectedYear);
-  };
-
-  useEffect(() => {
-    if (filterMode === 'month') handleApply(selectedMonth, selectedYear);
-  }, [selectedMonth, selectedYear]);
-
-  useEffect(() => {
-    if (filterMode === 'general') handleGeneralMode();
-  }, [filterMode]);
-
-  useEffect(() => {
-    if (pathname) {
-      setSelectedYear(new Date().getFullYear());
-      setSelectedMonth(new Date().getMonth());
-    }
-  }, [pathname]);
-
-  const handleMonthChange = (month: number) => {
-    setSelectedMonth(month);
-    handleApply(month, selectedYear);
-  };
-
-  const handleYearChange = (year: number) => {
-    setSelectedYear(year);
-    handleApply(selectedMonth, year);
-  };
+  const handleMonthMode = () => apply(selectedMonth, selectedYear);
+  const handleMonthChange = (month: number) => apply(month, selectedYear);
+  const handleYearChange = (year: number) => apply(selectedMonth, year);
 
   const label =
     filterMode === 'general'
