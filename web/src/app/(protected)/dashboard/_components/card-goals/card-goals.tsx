@@ -5,14 +5,6 @@ import { Skeleton } from '@/components/ui/loading/skeleton-pulse/skeleton-pulse'
 import { BarProgress } from '@/components/shared/bar-progress/bar-progress';
 import { IGoal } from '@/@types';
 
-// const BarProgress = dynamic(
-//   () =>
-//     import('@/components/ui/bar-progress/bar-progress').then(
-//       (mod) => mod.BarProgress,
-//     ),
-//   { ssr: false },
-// );
-
 interface ICardGoalsProps {
   allGoals?: IGoal[];
   isLoading: boolean;
@@ -44,6 +36,7 @@ export const CardGoals = ({ allGoals, isLoading }: ICardGoalsProps) => {
                 key={goal.id}
                 title={goal.title}
                 percentage={percentage}
+                value={goal.amountSaved}
               />
             );
           })

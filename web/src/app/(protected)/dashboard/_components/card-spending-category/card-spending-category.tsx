@@ -4,12 +4,22 @@ import { BarProgress } from '@/components/shared/bar-progress/bar-progress';
 import s from './_card-category.module.scss';
 import { getCategoryLabel } from '@/app/(protected)/transacoes/_constants';
 import { Skeleton } from '@/components/ui/loading/skeleton-pulse/skeleton-pulse';
-import { useBalance } from '@/hooks/use-balance';
-import { TransactionCategory } from '@/@types';
+import { ITransaction, TransactionCategory } from '@/@types';
+import { useExpensesByCategory } from '@/hooks/use-expenses-by-category';
+import { useGetBalance } from '@/api';
 
-export const CardSpendingCategory = () => {
-  const { expensesByCategory, grandTotal, isLoading } = useBalance();
+interface ICardSpendingCategoryProps {
+  transactions?: { list: ITransaction[] };
+}
+
+export const CardSpendingCategory = ({
+  transactions,
+}: ICardSpendingCategoryProps) => {
+  const { isLoading } = useGetBalance();
+  const expensesByCategory = useExpensesByCategory(transactions);
+
   const isEmpty = expensesByCategory.length === 0;
+  const totalExpenses = expensesByCategory.reduce((acc, c) => acc + c.total, 0);
 
   return (
     <div
@@ -27,7 +37,8 @@ export const CardSpendingCategory = () => {
           </div>
         ) : (
           expensesByCategory.map(({ category, total }) => {
-            const percentage = Math.round((total / grandTotal) * 100);
+            const percentage =
+              totalExpenses > 0 ? Math.round((total / totalExpenses) * 100) : 0;
 
             return (
               <BarProgress

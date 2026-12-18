@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import s from './_card-pie.module.scss';
 import Loading from '@/components/ui/loading/loading';
 import { ITransaction } from '@/@types';
-import { useBalance } from '@/hooks/use-balance';
+import { useGetBalance } from '@/api';
 
 const PieChartCustom = dynamic(
   () => import('@/components/shared/charts/pie-chart/pie-chart-custom'),
@@ -20,34 +20,26 @@ export const CardPieChart = ({
   allTransactions,
   isLoading,
 }: ICardPieChartProps) => {
-  const { investmentBalance, revenueBalance, expenseBalance } = useBalance();
+  const { data: accountBalance } = useGetBalance();
 
-  const total = revenueBalance + expenseBalance + investmentBalance;
+  const income = accountBalance?.income ?? 0;
+  const expense = accountBalance?.expense ?? 0;
+  const invested = accountBalance?.invested ?? 0;
+
+  const total = income + expense + invested;
 
   const data = [
-    {
-      name: 'Ganhos',
-      value: revenueBalance,
-      fill: '#39be00',
-    },
-    {
-      name: 'Gastos',
-      value: expenseBalance,
-      fill: '#EF4444',
-    },
-    {
-      name: 'Investimentos',
-      value: investmentBalance,
-      fill: '#ffffff',
-    },
+    { name: 'Ganhos', value: income, fill: '#39be00' },
+    { name: 'Gastos', value: expense, fill: '#EF4444' },
+    { name: 'Investimentos', value: invested, fill: '#ffffff' },
   ];
 
-  const revenuePercentage =
-    total > 0 ? Math.round((revenueBalance / total) * 100) : 0;
-  const expensePercentage =
-    total > 0 ? Math.round((expenseBalance / total) * 100) : 0;
-  const investmentPercentage =
-    total > 0 ? Math.round((investmentBalance / total) * 100) : 0;
+  const toPercentage = (value: number) =>
+    total > 0 ? Math.round((value / total) * 100) : 0;
+
+  const revenuePercentage = toPercentage(income);
+  const expensePercentage = toPercentage(expense);
+  const investmentPercentage = toPercentage(invested);
 
   const isEmpty = allTransactions?.length === 0;
 
