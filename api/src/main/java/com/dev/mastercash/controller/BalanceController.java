@@ -8,6 +8,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+
 @RestController
 @RequestMapping("/api/v1/transactions/balance")
 public class BalanceController {
@@ -17,9 +19,11 @@ public class BalanceController {
 
     @GetMapping
     public ResponseEntity<BalanceDTO> getBalance(
-            @AuthenticationPrincipal User user){
+            @AuthenticationPrincipal User user,
+            @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate to){
 
-        BalanceDTO balance = service.getBalance(user);
+        BalanceDTO balance = service.getBalance(user, from, to);
         return ResponseEntity.ok(balance);
     }
 

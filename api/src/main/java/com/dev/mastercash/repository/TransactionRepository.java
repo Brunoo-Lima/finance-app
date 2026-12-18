@@ -1,5 +1,6 @@
 package com.dev.mastercash.repository;
 
+import com.dev.mastercash.dto.transaction.CategoryTotalDTO;
 import com.dev.mastercash.entity.Transaction;
 import com.dev.mastercash.enums.TransactionType;
 import org.springframework.data.domain.*;
@@ -11,7 +12,10 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public interface TransactionRepository
@@ -41,10 +45,25 @@ public interface TransactionRepository
       AND t.type = :type
       AND t.date >= :from
       AND t.date < :to
-""")
+    """)
     BigDecimal sumByUserIdAndTypeAndPeriod(
             @Param("userId") String userId,
             @Param("type") TransactionType type,
             @Param("from") Instant from,
             @Param("to") Instant to);
+
+    //Com SELECT new ..., o Hibernate já devolve List<CategoryTotalDto> pronto
+    @Query("""
+        SELECT new com.dev.mastercash.dto.transaction.CategoryTotalDTO(t.category.name, SUM(t.amount))
+        FROM Transaction t
+        WHERE t.type = com.dev.mastercash.enums.TransactionType.EXPENSE
+            AND t.date BETWEEN :start AND :end
+            AND t.user.id = :userId
+        GROUP BY t.category.name
+        ORDER BY SUM(t.amount) DESC
+    """)
+    List<CategoryTotalDTO> sumByCategory(
+            @Param("userId") String userId,
+            @Param("start") LocalDate start,
+            @Param("end") LocalDate end);
 }
