@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class TransactionService {
@@ -94,6 +95,14 @@ public class TransactionService {
     public void delete(String id, User user) {
         Transaction transaction = getUserTransactionFounded(id, user);
         repository.delete(transaction);
+    }
+
+    @Transactional(readOnly = true)
+    public List<CategoryTotalDTO> totalsByCategory(String userId, LocalDate start, LocalDate end) {
+        if(start.isAfter(end)) {
+            throw new IllegalArgumentException("start must be before or equal to end");
+        }
+        return repository.sumByCategory(userId, start, end);
     }
 
     private Transaction getUserTransactionFounded(String id, User user) {

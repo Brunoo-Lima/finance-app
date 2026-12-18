@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping(value = "/api/v1/transactions")
@@ -75,5 +76,13 @@ public class TransactionController {
                                        @AuthenticationPrincipal User user){
         service.delete(id, user);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/summary/by-category")
+    public List<CategoryTotalDTO> byCategory(
+            @AuthenticationPrincipal User user,
+            @RequestParam LocalDate start,
+            @RequestParam LocalDate end) {
+        return service.totalsByCategory(user.getId(), start, end);
     }
 }
