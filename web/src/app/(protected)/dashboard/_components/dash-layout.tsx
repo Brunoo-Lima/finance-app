@@ -7,21 +7,18 @@ import { CardSpendingCategory } from './card-spending-category/card-spending-cat
 import { CardGoals } from './card-goals/card-goals';
 import { CardLineChart } from './card-line-chart/card-line-chart';
 import { useGetGoals, useGetTransactions } from '@/api';
-import { StatsCards } from '../../transacoes/_components/stats-cards/stats-cards';
+import { Stats } from './stats/stats';
 
 export const DashLayout = () => {
   const { data: allGoals, isLoading: isLoadingGoals } = useGetGoals({
     size: 5,
   });
-
   const { data: allTransactions, isLoading: isLoadingTransactions } =
     useGetTransactions({ size: 7 });
 
   return (
     <div className={s.dash__wrapper}>
-      <div className={s.cards__wrapper}>
-        <StatsCards />
-      </div>
+      <Stats />
 
       <div className={s.management}>
         <div className={s.charts__container}>
