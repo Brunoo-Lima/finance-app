@@ -3,6 +3,11 @@
   flex-direction: column;
   gap: 1.5rem;
 
+  .tabs { display: flex; gap: 0.5rem; border-bottom: 1px solid var(--second-color); }
+  .tab, .tab__active { padding: 0.75rem 1rem; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--color-gray-40); cursor: pointer; font-size: 0.95rem; }
+  .tab__active { border-bottom-color: var(--primary-color); color: var(--color-white); }
+  .categories__list { display: flex; flex-direction: column; gap: 1.5rem; padding: 1.5rem; border: 1px solid var(--second-color); border-radius: 1.25rem; }
+
   .header__transactions {
     display: flex;
     align-items: center;

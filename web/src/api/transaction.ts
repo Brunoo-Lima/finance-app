@@ -22,6 +22,8 @@ import {
 export const transactionKeys = {
   all: ['transactions'] as const,
   detail: (id: string) => ['transactions', id] as const,
+  byCategory: ({ from, to }: ByCategoryParams) =>
+    ['transactions', 'by-category', from, to] as const,
 };
 
 export interface TransactionQueryParams extends PageParams {
@@ -170,3 +172,34 @@ export const useDeleteTransaction = (
     },
   });
 };
+
+type ByCategoryParams = {
+  from?: string; // 'yyyy-MM-dd'
+  to?: string; // 'yyyy-MM-dd'
+};
+
+export const getTransactionsByCategory = async ({
+  from,
+  to,
+}: ByCategoryParams = {}) => {
+  const { data } = await api.get<{ category: string; total: number }[]>(
+    '/transactions/summary/by-category',
+    { params: { start: from, end: to } },
+  );
+
+  return data;
+};
+
+export const useGetTransactionsByCategory = (
+  params: ByCategoryParams = {},
+  options?: Omit<
+    UseQueryOptions<Awaited<ReturnType<typeof getTransactionsByCategory>>>,
+    'queryKey' | 'queryFn'
+  >,
+) =>
+  useQuery({
+    queryKey: transactionKeys.byCategory(params),
+    queryFn: () => getTransactionsByCategory(params),
+    ...options,
+    placeholderData: keepPreviousData,
+  });
