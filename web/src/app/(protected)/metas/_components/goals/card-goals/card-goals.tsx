@@ -10,13 +10,13 @@ import {
   CircleCheckBigIcon,
   SquarePenIcon,
   Trash2Icon,
-  TriangleAlertIcon,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useGoals } from '@/hooks/use-goals';
 import { format } from 'date-fns';
 import { getGoalCategoryLabel, statusBg, statusLabels } from '../../_constants';
 import { getRemainingPeriod } from '@/utils/remaining-period';
+import { AlertHealth } from './alert-health';
 
 interface ICardGoalsProps {
   goal: IGoal;
@@ -138,18 +138,9 @@ export const CardGoals = ({
         </button>
       )}
 
-      {goal.amountSaved < goal.targetValue &&
-        goal.amountSaved >= goal.targetValue / 2 &&
-        new Date(goal.dateFinal) > new Date() &&
-        goal.status !== 'COMPLETED' && (
-          <div className={s.card__attention}>
-            <TriangleAlertIcon size={20} color="#ff8d28" />
-            <span>
-              Considere aumentar sua contribuição mensal para atingir a meta no
-              prazo.
-            </span>
-          </div>
-        )}
+      {goal.health && goal.health !== 'ON_TRACK' && (
+        <AlertHealth health={goal.health} />
+      )}
 
       {goal.status !== 'COMPLETED' ? (
         <div className={s.card__buttons}>

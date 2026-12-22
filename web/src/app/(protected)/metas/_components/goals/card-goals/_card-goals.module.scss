@@ -194,10 +194,7 @@
 
   .card__attention {
     padding: 0.5rem;
-    background-color: #ff38384d;
     border-radius: 0.75rem;
-
-    border: 1px solid var(--error-80);
 
     display: flex;
     align-items: center;
@@ -211,6 +208,26 @@
       font-size: 0.875rem;
       font-weight: 400;
       color: var(--color-white);
+    }
+
+    &__success {
+      background-color: #22c55e26;
+      border: 1px solid #22c55e80;
+    }
+
+    &__risk {
+      background-color: #ff8d2826;
+      border: 1px solid #ff8d2880;
+    }
+
+    &__critical {
+      background-color: #ff38384d;
+      border: 1px solid var(--error-80);
+    }
+
+    &__overdue {
+      background-color: #dc262626;
+      border: 1px solid #dc262680;
     }
   }
 

@@ -22,12 +22,20 @@ export enum GoalStatus {
   IN_PROGRESS = 'IN_PROGRESS',
 }
 
+export enum GoalHealth {
+  ON_TRACK = 'ON_TRACK',
+  AT_RISK = 'AT_RISK',
+  CRITICAL = 'CRITICAL',
+  OVERDUE = 'OVERDUE', //prazo passou e a meta não foi concluída
+}
+
 export interface IGoal {
   id: string;
   title: string;
   category: GoalCategory;
   targetValue: number;
   amountSaved: number;
+  health?: GoalHealth;
   monthlyContribution: number;
   status: GoalStatus;
   dateFinal: string;

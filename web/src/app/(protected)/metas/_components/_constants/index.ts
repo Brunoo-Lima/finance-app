@@ -33,3 +33,10 @@ export const getGoalCategoryLabel = (category: GoalCategory): string => {
 
   return labels[category] ?? category;
 };
+
+export const GOAL_STATUS_MESSAGES = {
+  ON_TRACK: 'Sua meta está no caminho certo. Continue assim!',
+  AT_RISK: 'Atenção! Seu progresso está abaixo do esperado.',
+  CRITICAL: 'Sua meta está em situação crítica. Revise suas contribuições.',
+  OVERDUE: 'O prazo terminou e sua meta ainda não foi concluída.',
+};
