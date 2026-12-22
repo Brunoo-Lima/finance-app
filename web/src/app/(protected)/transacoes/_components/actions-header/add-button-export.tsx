@@ -6,11 +6,13 @@ import {
   getTransactionType,
 } from '../../_constants';
 import { formatCurrencyBR } from '@/utils/format-currency';
-import { formatDate } from 'date-fns';
+import { format, formatDate } from 'date-fns';
 import { useCallback, useState } from 'react';
+import { ITransaction } from '@/@types';
+import { ptBR } from 'date-fns/locale';
 
 interface IAddButtonExportProps {
-  data: any[];
+  data: ITransaction[];
   fileName?: string;
   sheetName?: string;
   disabled?: boolean;
@@ -33,12 +35,14 @@ export const AddButtonExport = ({
       const XLSX = await import('xlsx');
 
       const formattedData = data.map((item) => ({
-        Nome: item.name,
+        Nome: item.title,
         Tipo: getTransactionType(item.type),
         Categoria: getCategoryLabel(item.category),
         'Método de Pagamento': getPaymentLabel(item.payment),
         Valor: formatCurrencyBR(item.amount),
-        Data: item.created_at,
+        Data: format(item.date, "dd/MM/yyyy 'às' HH:mm", {
+          locale: ptBR,
+        }),
       }));
 
       const worksheet = XLSX.utils.json_to_sheet(formattedData);
