@@ -1,7 +1,6 @@
 'use client';
 
 import { useAuth } from '@/hooks/use-auth';
-import s from './_sidebar.module.scss';
 import {
   ArrowLeftRightIcon,
   LayoutDashboardIcon,
@@ -9,10 +8,10 @@ import {
   TargetIcon,
   UserIcon,
 } from 'lucide-react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import Image from 'next/image';
+import s from './_sidebar.module.scss';
+import Link from 'next/link';
 
 const items = [
   {
@@ -37,25 +36,13 @@ const items = [
   },
 ];
 
-export const Sidebar = () => {
+export const NavItems = () => {
   const pathname = usePathname();
   const { logout } = useAuth();
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
   return (
-    <aside className={s.sidebar}>
-      <div className={s.sidebar__header}>
-        <Image
-          src="/logo/logo.svg"
-          alt="logo"
-          height={32}
-          width={32}
-          loading="lazy"
-        />
-        <strong className={s.logo}>MasterCash</strong>
-        <small>v4.0</small>
-      </div>
-
+    <>
       <nav className={s.sidebar__items}>
         {items.map((item, index) => (
           <div key={index} className={s.nav__item_wrapper}>
@@ -84,6 +71,6 @@ export const Sidebar = () => {
           <span className={s.nav__text}>Sair</span>
         </button>
       </div>
-    </aside>
+    </>
   );
 };

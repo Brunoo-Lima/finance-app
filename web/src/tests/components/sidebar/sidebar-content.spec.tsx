@@ -1,4 +1,4 @@
-import { Sidebar } from '@/components/sidebar/sidebar';
+import { Sidebar } from '@/components/layouts/sidebar/sidebar';
 import { AuthProvider } from '@/context/auth-context';
 import { render, screen } from '@/lib/test-utils';
 import userEvent from '@testing-library/user-event';

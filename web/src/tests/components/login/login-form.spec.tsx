@@ -1,6 +1,6 @@
 import { render, screen } from '@/lib/test-utils';
 import { ProviderGlobal } from '@/components/providers/provider-global';
-import { LoginForm } from '@/components/layouts/(public)/login-form/login-form';
+import { LoginForm } from '@/components/layouts/login-form/login-form';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/use-auth';

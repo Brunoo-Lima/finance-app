@@ -1,9 +1,9 @@
 'use client';
 
 import Image from 'next/image';
-import { Button } from '../ui/button/button';
 import s from './_not-found.module.scss';
 import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button/button';
 
 export const NotFound = () => {
   const router = useRouter();

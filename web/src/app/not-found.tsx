@@ -1,4 +1,4 @@
-import { NotFound } from '@/components/not-found/not-found';
+import { NotFound } from '@/components/layouts/not-found/not-found';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
