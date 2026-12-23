@@ -5,6 +5,9 @@ import com.dev.mastercash.dto.user.*;
 import com.dev.mastercash.entity.User;
 import com.dev.mastercash.exception.*;
 import com.dev.mastercash.exception.user.*;
+import com.dev.mastercash.repository.GoalRepository;
+import com.dev.mastercash.repository.RefreshTokenRepository;
+import com.dev.mastercash.repository.TransactionRepository;
 import com.dev.mastercash.repository.UserRepository;
 import com.dev.mastercash.exception.user.EmailAlreadyExistsException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +25,15 @@ public class UserService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private RefreshTokenRepository refreshTokenRepository;
+
+    @Autowired
+    private TransactionRepository transactionRepository;
+
+    @Autowired
+    private GoalRepository goalRepository;
 
     @Transactional(readOnly = true)
     public Page<UserCreateDTO> findAllPaged(Pageable pageable){
@@ -94,6 +106,7 @@ public class UserService {
         try {
             repository.deleteById(id);
             repository.flush();
+            refreshTokenRepository.revokeAllByUserId(user.getId());
         }catch (DataIntegrityViolationException exception){
             throw new DatabaseException("Integrity violation");
         }
@@ -107,6 +120,14 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(dto.newPassword()));
 
         repository.save(user);
+        refreshTokenRepository.revokeAllByUserId(user.getId());
+    }
+
+    @Transactional
+    public void clearUserData(String userId) {
+        transactionRepository.deleteByUser(userId);
+        goalRepository.deleteByUser(userId);
+
     }
 
     private void copyDtoToEntity(RegisterRequestDTO dto, User entity){
