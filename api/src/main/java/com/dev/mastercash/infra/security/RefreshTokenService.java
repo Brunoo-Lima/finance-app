@@ -11,24 +11,25 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.HexFormat;
 
 @Service
 public class RefreshTokenService {
 
-    private static final long REFRESH_DAYS = 7;
     private final SecureRandom random = new SecureRandom();
+    public static final Duration REMEMBER_TTL = Duration.ofDays(30);
+    public static final Duration SESSION_TTL = Duration.ofDays(1);
 
     @Autowired
     private RefreshTokenRepository repository;
 
-    public record Issued(String rawToken, String userId) {}
+    public record Issued(String rawToken, String userId, boolean rememberMe) {}
 
     @Transactional
-    public String create(String userId) {
+    public String create(String userId, boolean rememberMe) {
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         String raw = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
@@ -36,7 +37,8 @@ public class RefreshTokenService {
         RefreshToken entity = new RefreshToken();
         entity.setUserId(userId);
         entity.setTokenHash(hash(raw));
-        entity.setExpiresAt(Instant.now().plus(REFRESH_DAYS, ChronoUnit.DAYS));
+        entity.setRememberMe(rememberMe);
+        entity.setExpiresAt(Instant.now().plus(rememberMe ? REMEMBER_TTL : SESSION_TTL));
         repository.save(entity);
 
         return raw;
@@ -58,8 +60,8 @@ public class RefreshTokenService {
         }
 
         current.setRevoked(true);
-        String newRaw = create(current.getUserId());
-        return new Issued(newRaw, current.getUserId());
+        String newRaw = create(current.getUserId(), current.isRememberMe());
+        return new Issued(newRaw, current.getUserId(), current.isRememberMe());
     }
 
     @Transactional

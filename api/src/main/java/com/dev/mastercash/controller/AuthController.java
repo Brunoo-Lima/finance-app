@@ -4,8 +4,7 @@ import com.dev.mastercash.dto.auth.*;
 import com.dev.mastercash.dto.user.UserResponseDTO;
 import com.dev.mastercash.entity.User;
 import com.dev.mastercash.exception.auth.InvalidRefreshTokenException;
-import com.dev.mastercash.infra.security.RefreshTokenService;
-import com.dev.mastercash.infra.security.TokenService;
+import com.dev.mastercash.infra.security.*;
 import com.dev.mastercash.repository.UserRepository;
 import com.dev.mastercash.service.AuthService;
 import jakarta.validation.Valid;
@@ -16,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.time.Duration;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -35,7 +33,6 @@ public class AuthController {
     private TokenService tokenService;
 
     private static final long ACCESS_SECONDS = 15 * 60;
-    private static final long REFRESH_SECONDS = 7 * 24 * 3600;
     private static final String REFRESH_PATH = "/api/v1/auth";
 
     @Value("${app.cookie.secure}")
@@ -44,29 +41,28 @@ public class AuthController {
     @Value("${app.cookie.same-site}")
     private String cookieSameSite;
 
-
     @PostMapping("/login")
     public ResponseEntity<LoginResponseDTO> login(@Valid @RequestBody LoginRequestDTO body) {
         AuthResult result = authService.login(body);
-        String refresh = refreshTokenService.create(result.user().id());
+        String refresh = refreshTokenService.create(result.user().id(), body.rememberMe());
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie("access_token", result.token(), "/", ACCESS_SECONDS).toString())
-                .header(HttpHeaders.SET_COOKIE, cookie("refresh_token", refresh, REFRESH_PATH, REFRESH_SECONDS).toString())
+                .header(HttpHeaders.SET_COOKIE, refreshCookie(refresh, body.rememberMe()).toString())
                 .body(LoginResponseDTO.from(result.user()));
     }
 
     @PostMapping("/register")
     public ResponseEntity<UserResponseDTO> register(@Valid @RequestBody RegisterRequestDTO body) {
         AuthResult result = authService.register(body);
-        String refresh = refreshTokenService.create(result.user().id());
+        String refresh = refreshTokenService.create(result.user().id(), false);
 
         URI uri = ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/users/{id}").buildAndExpand(result.user().id()).toUri();
 
         return ResponseEntity.created(uri)
                 .header(HttpHeaders.SET_COOKIE, cookie("access_token", result.token(), "/", ACCESS_SECONDS).toString())
-                .header(HttpHeaders.SET_COOKIE, cookie("refresh_token", refresh, REFRESH_PATH, REFRESH_SECONDS).toString())
+                .header(HttpHeaders.SET_COOKIE,  refreshCookie(refresh, false).toString())
                 .body(result.user());
     }
 
@@ -81,7 +77,7 @@ public class AuthController {
 
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, cookie("access_token", tokenService.generateToken(user), "/", ACCESS_SECONDS).toString())
-                .header(HttpHeaders.SET_COOKIE, cookie("refresh_token", issued.rawToken(), REFRESH_PATH, REFRESH_SECONDS).toString())
+                .header(HttpHeaders.SET_COOKIE, refreshCookie( issued.rawToken(), issued.rememberMe()).toString())
                 .build();
     }
 
@@ -104,5 +100,10 @@ public class AuthController {
                 .path(path)
                 .maxAge(maxAgeSeconds)
                 .build();
+    }
+
+    private ResponseCookie refreshCookie(String refresh, boolean rememberMe) {
+        long maxAge = rememberMe ? RefreshTokenService.REMEMBER_TTL.toSeconds() : -1;
+        return cookie("refresh_token", refresh, REFRESH_PATH, maxAge);
     }
 }
