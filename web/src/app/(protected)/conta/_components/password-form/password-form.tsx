@@ -12,11 +12,14 @@ import { InputPassword } from '@/components/ui/input/input-password/input-passwo
 import { useChangePassword } from '@/api/user';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/utils/error-get-message';
+import { useAuth } from '@/hooks/use-auth';
 
 export const PasswordForm = () => {
+  const { logout } = useAuth();
   const changePassword = useChangePassword({
     onSuccess: () => {
       toast.success('Senha atualizada com sucesso!');
+      logout();
     },
     onError: (error) => toast.error(getErrorMessage(error)),
   });
@@ -75,6 +78,15 @@ export const PasswordForm = () => {
         >
           Atualizar senha
         </Button>
+
+        <p className={s.observation}>
+          Atenção:
+          <span>
+            {' '}
+            Após alterar a senha, você será redirecionado para a tela de login
+            para entrar com a nova senha.
+          </span>
+        </p>
       </form>
     </>
   );

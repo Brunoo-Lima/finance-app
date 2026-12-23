@@ -28,6 +28,8 @@ $success: #10b981;
 // $success-60: #34c759;
 $success-hover: #10b98133;
 
+$alert: #f59e0b;
+
 :root {
   --primary-color: #{$primary-color};
   --primary-color-100: #{$primary-color-100};
@@ -56,4 +58,6 @@ $success-hover: #10b98133;
 
   --success: #{$success};
   --success-hover: #{$success-hover};
+
+  --alert: #{$alert};
 }

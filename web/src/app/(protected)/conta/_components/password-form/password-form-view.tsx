@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 
 const PasswordForm = dynamic(
   () => import('./password-form').then((mod) => mod.PasswordForm),
-  { loading: () => <Loading size={32} /> },
+  { ssr: false, loading: () => <Loading size={32} /> },
 );
 
 export const PasswordFormView = () => {
