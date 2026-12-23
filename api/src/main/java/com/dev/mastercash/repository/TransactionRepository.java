@@ -6,6 +6,7 @@ import com.dev.mastercash.enums.TransactionType;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -67,4 +68,8 @@ public interface TransactionRepository
             @Param("userId") String userId,
             @Param("start") Instant start,
             @Param("end") Instant end);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "DELETE FROM transactions WHERE user_id = :userId", nativeQuery = true)
+    void deleteByUser(@Param("userId") String userId);
 }

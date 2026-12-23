@@ -7,6 +7,8 @@ import com.dev.mastercash.utils.PageResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -45,9 +47,26 @@ public class UserController {
     }
 
     @DeleteMapping(value = "/{id}")
-    public ResponseEntity<Void> delete (@PathVariable String id,
+    public ResponseEntity<Void> delete(@PathVariable String id,
                                         @AuthenticationPrincipal User user){
         service.delete(id, user);
+
+        ResponseCookie cookie = ResponseCookie.from("token", "")
+                .httpOnly(true)
+                .secure(true)
+                .path("/")
+                .maxAge(0)
+                .build();
+
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .build();
+    }
+
+    @DeleteMapping("/me/data")
+    public ResponseEntity<Void> clearAccountData(
+            @AuthenticationPrincipal User user) {
+        service.clearUserData(user.getId());
         return ResponseEntity.noContent().build();
     }
 }
