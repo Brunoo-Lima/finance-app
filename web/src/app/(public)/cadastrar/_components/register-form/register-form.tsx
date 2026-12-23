@@ -9,18 +9,13 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as Input from '@/components/ui/input/input';
 import { Button } from '@/components/ui/button/button';
-import { useModalState } from '@/hooks/use-modal-state';
-import { DialogSuccess } from '@/components/shared/dialog/dialog-success';
-import { useRouter } from 'next/navigation';
 import { InputPassword } from '@/components/ui/input/input-password/input-password';
 import { useAuth } from '@/hooks/use-auth';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/utils/error-get-message';
 
 export const RegisterForm = () => {
-  const router = useRouter();
   const { register: registerService } = useAuth();
-  const { showSuccess, setShowSuccess } = useModalState();
   const {
     handleSubmit,
     register,
@@ -38,7 +33,6 @@ export const RegisterForm = () => {
   const onSubmit = async (data: IRegisterFormSchema) => {
     try {
       await registerService(data.name, data.email, data.password);
-      setShowSuccess(true);
     } catch (error) {
       toast.error(getErrorMessage(error));
     }
@@ -93,16 +87,6 @@ export const RegisterForm = () => {
           {isSubmitting ? 'Cadastrando...' : 'Cadastrar'}
         </Button>
       </form>
-
-      {showSuccess && (
-        <DialogSuccess
-          description="Conta criada com sucesso!"
-          onConfirm={() => {
-            setShowSuccess(false);
-            router.push('/');
-          }}
-        />
-      )}
     </>
   );
 };
