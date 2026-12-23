@@ -25,7 +25,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 const FALLBACK_MESSAGES: Record<number, string> = {
   0: 'Sem conexão com o servidor. Verifique sua internet.',
   400: 'Confira os dados informados.',
-  401: 'Sua sessão expirou. Entre novamente.',
+  401: 'Não foi possível autenticar.',
   403: 'Você não tem permissão para esta ação.',
   404: 'Registro não encontrado.',
   409: 'Já existe um cadastro com esses dados.',

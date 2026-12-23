@@ -110,3 +110,29 @@ export const useDeleteUser = (
     },
   });
 };
+
+export const clearAccountData = async () => {
+  await api.delete('/users/me/data');
+};
+
+export const useClearAccountData = (
+  options?: UseMutationOptions<void, unknown, void>,
+) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: clearAccountData,
+    ...options,
+    onSuccess: async (...args) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['transactions'] }),
+        queryClient.invalidateQueries({ queryKey: ['goals'] }),
+        queryClient.invalidateQueries({
+          queryKey: ['transactions', 'balance'],
+        }),
+      ]);
+
+      await options?.onSuccess?.(...args);
+    },
+  });
+};

@@ -3,24 +3,34 @@
 import { Button } from '@/components/ui/button/button';
 import s from './_clear-data.module.scss';
 import { useModalState } from '@/hooks/use-modal-state';
-import { DialogSuccess } from '@/components/shared/dialog/dialog-success';
 import { useRouter } from 'next/navigation';
 import { DialogConfirm } from '@/components/shared/dialog/dialog-confirm';
-import { useTransactions } from '@/hooks/use-transactions';
+import { useClearAccountData, useDeleteUser } from '@/api';
+import { toast } from 'sonner';
+import { getErrorMessage } from '@/utils/error-get-message';
 import { useAuth } from '@/hooks/use-auth';
 
 export const ClearData = () => {
   const router = useRouter();
-  const { deleteUser } = useAuth();
-  const { handleDeleteDataUser } = useTransactions();
-  const {
-    showSuccess,
-    setShowSuccess,
-    showConfirm,
-    setShowConfirm,
-    setPendingAction,
-    pendingAction,
-  } = useModalState<string, 'delete-account' | 'clear-data'>();
+  const { user } = useAuth();
+  const clearAccountDataMutation = useClearAccountData({
+    onSuccess: () => {
+      setShowConfirm(false);
+      toast.success('Dados da conta excluidos com sucesso!');
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
+  const deleteMutation = useDeleteUser({
+    onSuccess: () => {
+      setShowConfirm(false);
+      toast.success('Conta excluída com sucesso!');
+      router.replace('/');
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
+
+  const { showConfirm, setShowConfirm, setPendingAction, pendingAction } =
+    useModalState<string, 'delete-account' | 'clear-data'>();
 
   const handleDeleteAccount = () => {
     setPendingAction('delete-account');
@@ -32,17 +42,13 @@ export const ClearData = () => {
     setShowConfirm(true);
   };
 
-  const handleConfirm = () => {
-    setShowConfirm(false);
-    setShowSuccess(true);
-
-    if (pendingAction === 'delete-account') {
-      deleteUser();
-      router.push('/');
+  const handleConfirm = async () => {
+    if (pendingAction === 'delete-account' && user) {
+      await deleteMutation.mutateAsync(user.id);
     }
 
     if (pendingAction === 'clear-data') {
-      handleDeleteDataUser();
+      await clearAccountDataMutation.mutateAsync();
     }
   };
 
@@ -65,25 +71,12 @@ export const ClearData = () => {
         Excluir conta
       </Button>
 
-      {showSuccess && (
-        <DialogSuccess
-          description={
-            pendingAction === 'delete-account'
-              ? 'Conta excluída com sucesso!'
-              : 'Dados excluídos com sucesso!'
-          }
-          onConfirm={() => {
-            setShowSuccess(false);
-          }}
-        />
-      )}
-
       {showConfirm && (
         <DialogConfirm
           information={
             pendingAction === 'delete-account'
-              ? 'Tem certeza que deseja excluir sua conta? Sua conta será excluída permanentemente.'
-              : 'Tem certeza que deseja limpar seus dados? Os seus dados serão excluídos permanentemente.'
+              ? 'Tem certeza que deseja excluir sua conta? Todos os seus dados serão excluídos permanentemente e você perderá o acesso.'
+              : 'Tem certeza que deseja limpar seus dados? Essa ação excluirá permanentemente suas transações e metas, mas manterá sua conta.'
           }
           onCancel={() => {
             setShowConfirm(false);
