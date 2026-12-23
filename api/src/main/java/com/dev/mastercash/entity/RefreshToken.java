@@ -24,6 +24,9 @@ public class RefreshToken {
     @Column(nullable = false)
     private boolean revoked = false;
 
+    @Column(name = "remember_me", nullable = false)
+    private boolean rememberMe;
+
     private Instant createdAt = Instant.now();
 
     public String getId() {
@@ -66,6 +69,14 @@ public class RefreshToken {
         this.revoked = revoked;
     }
 
+    public boolean isRememberMe() {
+        return rememberMe;
+    }
+
+    public void setRememberMe(boolean rememberMe) {
+        this.rememberMe = rememberMe;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }
@@ -73,6 +84,7 @@ public class RefreshToken {
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
+
 
     @Override
     public boolean equals(Object o) {
