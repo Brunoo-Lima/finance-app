@@ -1,9 +1,10 @@
 'use client';
 
+import { userKeys } from '@/api';
 import { ApiError } from '@/api/errors';
 import { AuthProvider } from '@/context/auth-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 function createQueryClient() {
   return new QueryClient({
@@ -22,6 +23,15 @@ function createQueryClient() {
 
 export const ProviderGlobal = ({ children }: { children: React.ReactNode }) => {
   const [queryClient] = useState(createQueryClient);
+
+  useEffect(() => {
+    const onUnauthorized = () => {
+      queryClient.setQueryData(userKeys.me(), null);
+    };
+
+    window.addEventListener('api:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('api:unauthorized', onUnauthorized);
+  }, [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
