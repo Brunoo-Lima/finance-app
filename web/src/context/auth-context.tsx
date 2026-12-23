@@ -11,7 +11,7 @@ interface IAuthContextData {
   login: (
     email: string,
     password: string,
-    isRemember: boolean,
+    rememberMe: boolean,
   ) => Promise<void>;
   logout: () => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
@@ -20,7 +20,6 @@ interface IAuthContextData {
   isSubmitting: boolean;
   isAuthenticated: boolean;
   user: IUser | null;
-  error: string | null;
 }
 
 export const AuthContext = createContext<IAuthContextData | undefined>(
@@ -33,9 +32,8 @@ interface IAuthProviderProps {
 
 export const AuthProvider = ({ children }: IAuthProviderProps) => {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
 
-  // me() deve retornar null em 401, em vez de lançar
+  // me() deve lancar null em 401
   const { data: user = null, isPending } = useCurrentUser();
   const loginMutation = useLogin();
   const registerMutation = useRegister();
@@ -43,41 +41,26 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
   const deleteMutation = useDeleteUser();
 
   const login = useCallback(
-    async (email: string, password: string, _isRemember: boolean) => {
-      setError(null);
+    async (email: string, password: string, rememberMe: boolean) => {
+      await loginMutation.mutateAsync({
+        email,
+        password,
+        rememberMe,
+      });
 
-      try {
-        await loginMutation.mutateAsync({
-          email,
-          password,
-        });
-
-        router.replace('/dashboard');
-      } catch (error) {
-        const message = getErrorMessage(error);
-        setError(message);
-        throw error;
-      }
+      router.replace('/dashboard');
     },
     [loginMutation, router],
   );
 
   const register = useCallback(
     async (name: string, email: string, password: string) => {
-      setError(null);
-
-      try {
-        await registerMutation.mutateAsync({
-          name,
-          email,
-          password,
-        });
-        router.replace('/dashboard');
-      } catch (error) {
-        const message = getErrorMessage(error);
-        setError(message);
-        throw error;
-      }
+      await registerMutation.mutateAsync({
+        name,
+        email,
+        password,
+      });
+      router.replace('/dashboard');
     },
     [registerMutation, router],
   );
@@ -86,7 +69,6 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
     try {
       await logoutMutation.mutateAsync();
     } finally {
-      setError(null);
       router.push('/');
     }
   }, [logoutMutation, router]);
@@ -99,8 +81,6 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
       router.replace('/');
     } catch (error) {
       const message = getErrorMessage(error);
-      setError(message);
-      throw error;
     }
   }, [deleteMutation, user, router]);
 
@@ -117,7 +97,6 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
         logoutMutation.isPending,
       isAuthenticated: Boolean(user),
       user,
-      error,
     }),
     [
       login,
@@ -126,7 +105,6 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
       deleteUser,
       isPending,
       user,
-      error,
       loginMutation.isPending,
       registerMutation.isPending,
       logoutMutation.isPending,
